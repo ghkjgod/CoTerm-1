@@ -1,0 +1,66 @@
+﻿SKU,References,Description,Footprint_or_form,Qty_per_unit,MPN_or_RFQ,Unit_USD_100,Unit_USD_500,Unit_USD_1000,Ext_USD_100,Ext_USD_500,Ext_USD_1000,Basis
+BASE,BT1,18650 holder,Battery:BatteryHolder_Keystone_1042_1x18650,1,1042,2.6500,2.3585,2.1730,2.6500,2.3585,2.1730,"Design allowance, USD; RFQ pending"
+BASE,"Q1, Q4, Q5",DMN1019USN-7,Package_TO_SOT_SMD:SOT-23,3,DMN1019USN-7,0.2400,0.2136,0.1968,0.7200,0.6408,0.5904,"Design allowance, USD; RFQ pending"
+BASE,Q2,BSS84,Package_TO_SOT_SMD:SOT-23,1,BSS84,0.0700,0.0623,0.0574,0.0700,0.0623,0.0574,"Design allowance, USD; RFQ pending"
+BASE,"Q3, Q9",MMBT3904,Package_TO_SOT_SMD:SOT-23,2,MMBT3904,0.0400,0.0356,0.0328,0.0800,0.0712,0.0656,"Design allowance, USD; RFQ pending"
+BASE,"R1, R3, R6, R7, R12, R14, R17, R22, R40, R42, R34, R36",100k,Resistor_SMD:R_0603_1608Metric,12,RC0603FR-07100KL,0.0090,0.0080,0.0074,0.1080,0.0960,0.0888,"Design allowance, USD; RFQ pending"
+BASE,"R2, R18, R19, R26, R28, R29, R30, R31, R32, R41, R33, R35, R37",10k,Resistor_SMD:R_0603_1608Metric,13,RC0603FR-0710KL,0.0090,0.0080,0.0074,0.1170,0.1040,0.0962,"Design allowance, USD; RFQ pending"
+BASE,"C1, C3, C24, C35, C36",1u,Capacitor_SMD:C_0603_1608Metric,5,GRM188R71A105KA61D,0.0230,0.0205,0.0189,0.1150,0.1025,0.0945,"Design allowance, USD; RFQ pending"
+BASE,U1,DW01A-G,Package_TO_SOT_SMD:SOT-23-6,1,DW01A-G,0.1600,0.1424,0.1312,0.1600,0.1424,0.1312,"Design allowance, USD; RFQ pending"
+BASE,R4,100,Resistor_SMD:R_0603_1608Metric,1,RC0603FR-07100RL,0.0090,0.0080,0.0074,0.0090,0.0080,0.0074,"Design allowance, USD; RFQ pending"
+BASE,"C2, C11, C15, C16, C26, C27, C28, C30, C31, C33, C34",100n,Capacitor_SMD:C_0603_1608Metric,11,GRM188R71C104KA01D,0.0120,0.0107,0.0098,0.1320,0.1177,0.1078,"Design allowance, USD; RFQ pending"
+BASE,"R5, R25, R27",1k,Resistor_SMD:R_0603_1608Metric,3,RC0603FR-071KL,0.0090,0.0080,0.0074,0.0270,0.0240,0.0222,"Design allowance, USD; RFQ pending"
+BASE,U2,BQ25895RTWR,Package_DFN_QFN:Texas_RTW_WQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm,1,BQ25895RTWR,2.6500,2.3585,2.1730,2.6500,2.3585,2.1730,"Design allowance, USD; RFQ pending"
+BASE,"Q6, Q8",2N7002,Package_TO_SOT_SMD:SOT-23,2,2N7002,0.0470,0.0418,0.0385,0.0940,0.0836,0.0770,"Design allowance, USD; RFQ pending"
+BASE,R8,130,Resistor_SMD:R_0603_1608Metric,1,RC0603FR-07130RL,0.0090,0.0080,0.0074,0.0090,0.0080,0.0074,"Design allowance, USD; RFQ pending"
+BASE,R9,5.23k,Resistor_SMD:R_0603_1608Metric,1,RC0603FR-075K23L,0.0090,0.0080,0.0074,0.0090,0.0080,0.0074,"Design allowance, USD; RFQ pending"
+BASE,R10,30.1k,Resistor_SMD:R_0603_1608Metric,1,RC0603FR-0730K1L,0.0090,0.0080,0.0074,0.0090,0.0080,0.0074,"Design allowance, USD; RFQ pending"
+BASE,J1,Battery-wall NTC,Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,1,B2B-PH-K-S(LF)(SN),0.1200,0.1068,0.0984,0.1200,0.1068,0.0984,"Design allowance, USD; RFQ pending"
+BASE,"C4, C9, C10, C29, C32",10u,Capacitor_SMD:C_0805_2012Metric,5,GRM21BR61A106KE19L,0.0550,0.0490,0.0451,0.2750,0.2450,0.2255,"Design allowance, USD; RFQ pending"
+BASE,"C5, C17",4.7u,Capacitor_SMD:C_0805_2012Metric,2,GRM21BR71A475KA73L,0.0550,0.0490,0.0451,0.1100,0.0980,0.0902,"Design allowance, USD; RFQ pending"
+BASE,C6,47n,Capacitor_SMD:C_0603_1608Metric,1,GRM188R71C473KA01D,0.0180,0.0160,0.0148,0.0180,0.0160,0.0148,"Design allowance, USD; RFQ pending"
+BASE,L1,1uH,Inductor_SMD:L_Coilcraft_XAL6030-XXX,1,XAL6030-102MEC,1.1000,0.9790,0.9020,1.1000,0.9790,0.9020,"Design allowance, USD; RFQ pending"
+BASE,"C7, C8, C12, C13, C14, C18, C19, C25",22u,Capacitor_SMD:C_1206_3216Metric,8,GRM31CR61A226KE15L,0.1300,0.1157,0.1066,1.0400,0.9256,0.8528,"Design allowance, USD; RFQ pending"
+BASE,SW60,POWER,Button_Switch_SMD:SW_SPDT_Shouhan_MSK12C02,1,MSK12C02,0.1400,0.1246,0.1148,0.1400,0.1246,0.1148,"Design allowance, USD; RFQ pending"
+BASE,U3,TPS63060DSCR,Package_SON:Texas_S-PWSON-N10_ThermalVias,1,TPS63060DSCR,1.7400,1.5486,1.4268,1.7400,1.5486,1.4268,"Design allowance, USD; RFQ pending"
+BASE,R11,560k,Resistor_SMD:R_0603_1608Metric,1,RC0603FR-07560KL,0.0090,0.0080,0.0074,0.0090,0.0080,0.0074,"Design allowance, USD; RFQ pending"
+BASE,L2,1.5uH,Inductor_SMD:L_Coilcraft_XAL4020-XXX,1,XAL4020-152MEC,0.6100,0.5429,0.5002,0.6100,0.5429,0.5002,"Design allowance, USD; RFQ pending"
+BASE,U4,LTC3119EUFD#PBF,Package_DFN_QFN:QFN-28-1EP_4x5mm_P0.5mm_EP2.65x3.65mm,1,LTC3119EUFD#PBF,7.8500,6.9865,6.4370,7.8500,6.9865,6.4370,"Design allowance, USD; RFQ pending"
+BASE,L3,3.3uH,Inductor_SMD:L_Coilcraft_XAL6060-XXX,1,XAL6060-332MEC,1.3000,1.1570,1.0660,1.3000,1.1570,1.0660,"Design allowance, USD; RFQ pending"
+BASE,R13,374k,Resistor_SMD:R_0603_1608Metric,1,RC0603FR-07374KL,0.0090,0.0080,0.0074,0.0090,0.0080,0.0074,"Design allowance, USD; RFQ pending"
+BASE,R15,105k,Resistor_SMD:R_0603_1608Metric,1,RC0603FR-07105KL,0.0090,0.0080,0.0074,0.0090,0.0080,0.0074,"Design allowance, USD; RFQ pending"
+BASE,R16,78.7k,Resistor_SMD:R_0603_1608Metric,1,RC0603FR-0778K7L,0.0090,0.0080,0.0074,0.0090,0.0080,0.0074,"Design allowance, USD; RFQ pending"
+BASE,C20,680p,Capacitor_SMD:C_0603_1608Metric,1,GRM1885C1H681JA01D,0.0250,0.0223,0.0205,0.0250,0.0223,0.0205,"Design allowance, USD; RFQ pending"
+BASE,"C21, C22",100u,Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D,2,T520D107M010ATE055,0.9100,0.8099,0.7462,1.8200,1.6198,1.4924,"Design allowance, USD; RFQ pending"
+BASE,C23,470u,Capacitor_Tantalum_SMD:CP_EIA-7343-43_Kemet-X,1,T520X477M006ATE015,2.1000,1.8690,1.7220,2.1000,1.8690,1.7220,"Design allowance, USD; RFQ pending"
+BASE,U5,ESP32-S3-WROOM-1-N16R8,RF_Module:ESP32-S3-WROOM-1,1,ESP32-S3-WROOM-1-N16R8,4.6500,4.1385,3.8130,4.6500,4.1385,3.8130,"Design allowance, USD; RFQ pending"
+BASE,"SW56, SW57, SW1, SW2, SW3, SW4, SW5, SW6, SW7, SW8, SW9, SW10, SW11, SW12, SW13, SW14, SW15, SW16, SW17, SW18, SW19, SW20, SW21, SW22, SW23, SW24, SW25, SW26, SW27, SW28, SW29, SW30, SW31, SW32, SW33, SW34, SW35, SW36, SW37, SW38, SW39, SW40, SW41, SW42, SW43, SW44, SW45, SW46, SW47, SW48, SW49, SW50, SW51, SW52, SW53, SW54, SW55","BOOT / RESET / Esc / 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 0 / Bksp / Tab / Q / W / E / R / T / Y / U / I / O / P / Ctrl / A / S / D / F / G / H / J / K / L / Enter / Shift / Z / X / C / V / B / N / M / , / . / Up / Fn / Alt / Grave / Minus / Space / Slash / Semi / Left / Down / Right",Button_Switch_SMD:SW_SPST_SKQG_WithStem,57,SKQGAFE010,0.1450,0.1290,0.1189,8.2650,7.3530,6.7773,"Design allowance, USD; RFQ pending"
+BASE,J2,UART 3V3,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,Pin header 1x3 2.54 mm,0.0950,0.0846,0.0779,0.0950,0.0846,0.0779,"Design allowance, USD; RFQ pending"
+BASE,J3,USB-C,Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,1,USB4105-GF-A,0.8400,0.7476,0.6888,0.8400,0.7476,0.6888,"Design allowance, USD; RFQ pending"
+BASE,"R20, R21",5.1k,Resistor_SMD:R_0603_1608Metric,2,RC0603FR-075K1L,0.0090,0.0080,0.0074,0.0180,0.0160,0.0148,"Design allowance, USD; RFQ pending"
+BASE,"D60, D61, D62, D63, D64, D66, D67, D68, D69, D70, D71, D72, D73, D74, D75, D76",ESD9B5.0ST5G,Diode_SMD:D_SOD-923,16,ESD9B5.0ST5G,0.0650,0.0579,0.0533,1.0400,0.9264,0.8528,"Design allowance, USD; RFQ pending"
+BASE,U6,FSUSB42MUX,Package_SO:MSOP-10_3x3mm_P0.5mm,1,FSUSB42MUX,0.6600,0.5874,0.5412,0.6600,0.5874,0.5412,"Design allowance, USD; RFQ pending"
+BASE,"R23, R24",2.2k,Resistor_SMD:R_0603_1608Metric,2,RC0603FR-072K2L,0.0090,0.0080,0.0074,0.0180,0.0160,0.0148,"Design allowance, USD; RFQ pending"
+BASE,D65,green,LED_SMD:LED_0603_1608Metric,1,LTST-C190KGKT,0.0400,0.0356,0.0328,0.0400,0.0356,0.0328,"Design allowance, USD; RFQ pending"
+BASE,SW58,PTT,Button_Switch_SMD:Panasonic_EVQPUJ_EVQPUA,1,EVQ-PUJ02K,0.3200,0.2848,0.2624,0.3200,0.2848,0.2624,"Design allowance, USD; RFQ pending"
+BASE,J4,microSD,Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5,1,DM3AT-SF-PEJM5,1.3600,1.2104,1.1152,1.3600,1.2104,1.1152,"Design allowance, USD; RFQ pending"
+BASE,U8,AP2127K-3.3TRG1,Package_TO_SOT_SMD:SOT-23-5,1,AP2127K-3.3TRG1,0.1800,0.1602,0.1476,0.1800,0.1602,0.1476,"Design allowance, USD; RFQ pending"
+BASE,J5,LTE ONLY 3.8V,Connector_PCBEdge:BUS_PCI_Express_Mini,1,67910-5700,1.8500,1.6465,1.5170,1.8500,1.6465,1.5170,"Design allowance, USD; RFQ pending"
+BASE,J6,Nano SIM push-push,CoTerm:SIM8066,1,SIM8066-6-1-14-01-A,1.0700,0.9523,0.8774,1.0700,0.9523,0.8774,"Design allowance, USD; RFQ pending"
+BASE,J7,Display flex,Connector_FFC-FPC:Hirose_FH12-14S-0.5SH_1x14-1MP_P0.50mm_Horizontal,1,FH12-14S-0.5SH(55),0.8300,0.7387,0.6806,0.8300,0.7387,0.6806,"Design allowance, USD; RFQ pending"
+BASE,J8,Touch flex,Connector_FFC-FPC:Hirose_FH12-6S-0.5SH_1x06-1MP_P0.50mm_Horizontal,1,FH12-6S-0.5SH(55),0.5200,0.4628,0.4264,0.5200,0.4628,0.4264,"Design allowance, USD; RFQ pending"
+BASE,Q7,AO3400A,Package_TO_SOT_SMD:SOT-23,1,AO3400A,0.1000,0.0890,0.0820,0.1000,0.0890,0.0820,"Design allowance, USD; RFQ pending"
+BASE,MK1,SPH0645LM4H-B,Sensor_Audio:Knowles_SPH0645LM4H-6_3.5x2.65mm,1,SPH0645LM4H-B,1.3100,1.1659,1.0742,1.3100,1.1659,1.0742,"Design allowance, USD; RFQ pending"
+BASE,U7,TCA8418RTWR,Package_DFN_QFN:WQFN-24-1EP_4x4mm_P0.5mm_EP2.45x2.45mm,1,TCA8418RTWR,1.4600,1.2994,1.1972,1.4600,1.2994,1.1972,"Design allowance, USD; RFQ pending"
+BASE,"D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D14, D15, D16, D17, D18, D19, D20, D21, D22, D23, D24, D25, D26, D27, D28, D29, D30, D31, D32, D33, D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, D44, D45, D46, D47, D48, D49, D50, D51, D52, D53, D54, D55",BAT54WS,Diode_SMD:D_SOD-323,55,BAT54WS-7-F,0.0320,0.0285,0.0262,1.7600,1.5675,1.4410,"Design allowance, USD; RFQ pending"
+BASE,LCD1,"4 in ST7796S/FT6336U display, headerless",108 x 60.88 mm module,1,MSP4031 headerless RFQ,17.3000,15.6000,14.1000,17.3000,15.6000,14.1000,Procurement allowance; approval of sample required
+BASE,CB1,"14-way FFC, contact orientation matched on assembly",0.5 mm pitch,1,Molex Premo-Flex 15266 series; length per sample,0.5500,0.4200,0.3700,0.5500,0.4200,0.3700,Procurement allowance; approval of sample required
+BASE,TH1,"Cell-wall probe, secured against cylindrical cell",Insulated 10k probe with mating PH plug,1,103AT-2 + PHR-2 + crimp harness,0.9200,0.7600,0.6500,0.9200,0.7600,0.6500,Procurement allowance; approval of sample required
+BASE,PCB1,"Four-layer ENIG, 1.6 mm, 1 oz; filled and capped via-in-pad, impedance coupon",122 x 143 mm,1,CoTerm-1 Rev A board drawing,7.8000,5.4000,4.4000,7.8000,5.4000,4.4000,Procurement allowance; approval of sample required
+BASE,CASE1,"Case shells, removable door and orange PTT actuator","PC/ABS, budgetary",1,CoTerm custom enclosure; tooling excluded,10.4000,6.9000,5.8000,10.4000,6.9000,5.8000,Procurement allowance; approval of sample required
+BASE,KEYMAT1,"55 engraved keytops and retainers, guided wide spacebar",Custom switch overlay,1,CoTerm keymat per keyboard drawing; tooling excluded,6.2000,4.5500,3.8500,6.2000,4.5500,3.8500,Procurement allowance; approval of sample required
+BASE,HW1,"Display spacer, bezel gasket, screws, two modem spacers and shell inserts",Hardware set,1,Custom hardware kit; match standoff to connector,1.4500,1.1000,0.9600,1.4500,1.1000,0.9600,Procurement allowance; approval of sample required
+BYO,CELL1,"Removable single cell, bare flat-top, 4.20 V full charge",18650,1,Molicel INR-18650-P28A,4.5000,4.5000,4.5000,4.5000,4.5000,4.5000,User-supplied; budget only; excluded from base totals
+BYO,LTE-NA,North America candidate; verify carrier/USB composition,Full-size USB Mini Card,1,Telit LE910C1-NA mPCIe,68.0000,68.0000,68.0000,68.0000,68.0000,68.0000,User-supplied; budget only; excluded from base totals
+BYO,LTE-EU,EMEA candidate; verify regional SKU supply table,Full-size USB Mini Card,1,Telit LE910C1-EU mPCIe,65.0000,65.0000,65.0000,65.0000,65.0000,65.0000,User-supplied; budget only; excluded from base totals
+BYO,ANT1,Choose antenna/cable and diversity provision to match installed radio,50 ohm FPC / U.FL,1,Modem-approved regional antenna set,6.5000,6.5000,6.5000,6.5000,6.5000,6.5000,User-supplied; budget only; excluded from base totals
