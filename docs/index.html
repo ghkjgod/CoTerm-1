@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CoTerm-1 — Pocket Open-Source SSH &amp; AI Cyberdeck (Rev B Wired Ethernet)</title>
-  <meta name="description" content="An open-source ESP32-S3 pocket SSH terminal with Tactile 2.0 480x320 UI, 80x24 TUI, hardware-key [Y/N] AI approval, BYOK / LAN Ollama, fold-out RJ45 Ethernet (Rev B), and modular 18650 + Mini-PCIe 4G bay." />
+  <title>CoTerm-1 — Pocket Open-Source SSH, Ethernet &amp; AI Cyberdeck (Rev B Metal-Dome)</title>
+  <meta name="description" content="An open-source ESP32-S3 pocket SSH terminal with Tactile 2.0 480x320 UI, 55-key stainless metal-dome membrane keyboard, 80x24 TUI, hardware-key [Y/N] AI approval, BYOK / LAN Ollama, Rev B RJ45 Ethernet, always-on CP2102N USB-C UART, and dedicated native-USB Mini-PCIe 4G + 18650 bay." />
   <style>
     :root {
       --bg: #080c10;
@@ -133,7 +133,7 @@
       <nav>
         <a href="#features">Features</a>
         <a href="#gallery">Rev B &amp; UI</a>
-        <a href="./demo.html" style="color:var(--orange);font-weight:600">Live Demo</a>
+        <a href="./demo.html" style="color:var(--accent);font-weight:600">Live Demo</a>
         <a href="#specs">Specs</a>
         <a href="#notify">Launch Alert</a>
         <a href="https://github.com/ghkjgod/CoTerm-1" target="_blank" rel="noopener">GitHub</a>
@@ -142,71 +142,72 @@
 
     <section class="hero">
       <div>
-        <span class="pill">COMING SOON ON CROWD SUPPLY · REV B OPEN HARDWARE &amp; FIRMWARE</span>
+        <span class="pill">COMING SOON ON CROWD SUPPLY · REV B OPEN HARDWARE &amp; 3D ENCLOSURE CAD</span>
         <h1>Native SSH, Wired Ethernet &amp; AI Triage—With Hardware <code>[Y/N]</code> Safety.</h1>
         <p class="lead">
           CoTerm-1 is a pocket-sized, open-source ESP32-S3 cyberdeck with a Tactile 2.0 480×320 split-screen UI,
-          55-key SSH keyboard, <strong>Rev B 10/100 wired RJ45 Ethernet</strong>, native Ed25519 + 80×24 TUI,
+          flush <strong>55-key stainless metal-dome membrane keyboard</strong>, <strong>Rev B 10/100 wired RJ45 Ethernet</strong>,
+          always-on <strong>CP2102N USB-C UART</strong> with dedicated native USB for 4G, native Ed25519 + 80×24 TUI,
           BYOK zero-subscription AI, and modular BYO 18650 &amp; Mini-PCIe 4G bays.
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="./demo.html">Try Live Interactive UI Demo</a>
           <a class="btn btn-secondary" href="#notify">Get Launch Notification</a>
-          <a class="btn btn-secondary" href="https://github.com/ghkjgod/CoTerm-1" target="_blank" rel="noopener">Rev B KiCad &amp; Docs</a>
+          <a class="btn btn-secondary" href="https://github.com/ghkjgod/CoTerm-1" target="_blank" rel="noopener">Rev B KiCad &amp; 3D CAD</a>
         </div>
       </div>
       <div class="hero-card">
-        <img src="assets/06_revb_ethernet_hero.png" alt="CoTerm-1 Rev B pocket SSH cyberdeck with wired RJ45 Ethernet and Tactile 2.0 UI" />
-        <div class="caption">Rev B Industrial Render (Side RJ45 Ethernet) w/ Authentic Tactile 2.0 LVGL 9.3 Screen Composite</div>
+        <img src="assets/06_revb_ethernet_hero.png" alt="CoTerm-1 Rev B pocket SSH cyberdeck with 55-key embossed metal-dome membrane keyboard, wired RJ45 Ethernet, and Tactile 2.0 UI" />
+        <div class="caption">Rev B Industrial Render (55-Key Embossed Metal-Dome Membrane + Side RJ45 &amp; USB-C UART) w/ Real LVGL 9.3 Screen</div>
       </div>
     </section>
 
     <section id="features">
       <div class="grid">
         <div class="card">
-          <span class="tag">01 / NATIVE SSH + WIRED RJ45</span>
-          <h3>Ed25519, 80×24 TUI &amp; Rack Ethernet</h3>
-          <p>Runs native <code>libssh2</code> directly on ESP32-S3 with SHA256 host pinning, 256-color VT100/ANSI, mouse reporting, one-tap 80×24 TUI, and Rev B <code>DM9051NP</code> 10/100 wired RJ45 for dark server closets—plus local <code>ping</code>, DNS, and TCP port diagnostics.</p>
+          <span class="tag">01 / NATIVE SSH + MULTI-LINK RACK OPS</span>
+          <h3>Ed25519, RJ45 LAN + 4G/Wi-Fi Split-Route</h3>
+          <p>Runs native <code>libssh2</code> on ESP32-S3 with SHA256 host pinning, 256-color VT100/ANSI, one-tap 80×24 TUI, and Rev B <code>DM9051NP</code> 10/100 wired RJ45. Designed for adaptive multi-homing in server closets: plug RJ45 into an isolated management LAN for SSH while 4G LTE or Wi-Fi simultaneously carries cloud AI/STT uplink.</p>
         </div>
         <div class="card">
-          <span class="tag">02 / HARDWARE SAFETY</span>
-          <h3>Physical <code>[Y/N]</code> Gate + Live <code>CTX / AUTO</code></h3>
-          <p>AI commands appear in an orange approval card bound to the active SSH session—nothing runs until physical <strong>Y / Enter</strong>. For trusted labs, toggle per-host or live session <code>CTX ↔ AUTO</code> via the top bar, <code>A</code> quick action, or <code>/auto</code> / <code>/ask</code>, or enter <code>/private</code> anytime.</p>
+          <span class="tag">02 / HARDWARE SAFETY &amp; METAL-DOME KEYBOARD</span>
+          <h3>Physical <code>[Y/N]</code> Gate + 55-Key Snap-Dome Deck</h3>
+          <p>AI commands appear in an orange approval card bound to the active SSH session—nothing runs until physical <strong>Y / Enter</strong>. Typed on a sleek 1.35 mm embossed PET + Ø5 mm stainless metal-dome membrane (<code>TCA8418</code> 6×10 matrix w/ rear diodes, real <code>Esc</code>/<code>Tab</code>/<code>Ctrl</code>/arrows) inside an 18 mm lower grip.</p>
         </div>
         <div class="card">
-          <span class="tag">03 / BYOK · ZERO FEES</span>
-          <h3>Your Key, Any Model, or Local LAN AI</h3>
-          <p>Ships with zero bundled API keys or model lock-in. Connect OpenAI, OpenRouter (paid or free models), Groq, Zhipu, custom HTTPS gateways, or <strong>zero-cost private-LAN Ollama / vLLM</strong> (no key needed). Live 21-bar voice waveform PTT with user-selectable STT models—or turn AI off completely.</p>
+          <span class="tag">03 / BYOK · DEDICATED 4G USB · ALWAYS-ON UART</span>
+          <h3>Your Key, Any Model &amp; Simultaneous Debug</h3>
+          <p>Zero bundled API keys or subscriptions: connect OpenAI, OpenRouter, Groq, Zhipu, custom HTTPS gateways, or <strong>private-LAN Ollama / vLLM</strong>. Rev B pairs USB-C with an onboard <code>CP2102N</code> auto-flash UART while dedicating ESP32-S3 native USB exclusively to the Mini-PCIe 4G slot—flash and debug live while 4G runs.</p>
         </div>
       </div>
     </section>
 
     <section id="gallery">
-      <h2 class="section-title">Rev B Hardware Architecture &amp; Tactile 2.0 Firmware UI</h2>
+      <h2 class="section-title">Rev B Metal-Dome Hardware, 3D Enclosure CAD &amp; Tactile 2.0 UI</h2>
       <div class="gallery">
         <figure>
           <img src="assets/04_ui_showcase_grid.png" alt="CoTerm-1 Tactile 2.0 480x320 real LVGL 9.3 firmware screenshots" />
           <figcaption>100% Real LVGL 9.3 Tactile 2.0 UI: Split-Screen [Y/N] Approval, Live AI Reply, 80×24 TUI &amp; Settings</figcaption>
         </figure>
         <figure>
-          <img src="assets/07_revb_pcb_3d.png" alt="CoTerm-1 Rev B KiCad 10 3D 4-layer PCB render with DM9051NP Ethernet and HR911105A RJ45" />
-          <figcaption>Rev B Open Hardware (KiCad 10): 4-Layer PCB w/ DM9051NP SPI3 Ethernet + HR911105A MagJack (0 ERC / 0 DRC)</figcaption>
+          <img src="assets/05_kicad_hardware_overview.png" alt="CoTerm-1 Rev B KiCad 10 4-layer ENIG PCB with 55 gold metal-dome pads, CP2102N UART, DM9051NP Ethernet, and 55 rear diodes" />
+          <figcaption>Rev B KiCad 10 4-Layer ENIG PCB (0 ERC / 0 DRC): 55 Paste-Free Gold Dome Pads (Front) + CP2102N / DM9051NP / 55 Diodes (Rear)</figcaption>
         </figure>
         <figure>
-          <img src="assets/01_three_view_final.png" alt="CoTerm-1 orthographic three-view specification sheet" />
-          <figcaption>Orthographic Three-View: 55-Key SSH QWERTY, ~26.95 mm Target Profile, Modular Rear Bay</figcaption>
+          <img src="assets/07_revb_pcb_3d.png" alt="CoTerm-1 Rev B thin metal-dome membrane 3D PCB render and parametric 3D enclosure orthographic CAD drawing" />
+          <figcaption>1.35 mm Metal-Dome Stackup &amp; Parametric Enclosure CAD (128×149 mm · 18.0 mm Grip / 26.95 mm Bay · 6 Watertight STL/STEP Solids)</figcaption>
         </figure>
         <figure>
-          <img src="assets/03_rear_modular_bay_annotated.png" alt="CoTerm-1 rear modular bay with 18650 and Mini-PCIe 4G" />
-          <figcaption>Modular Rear Bay: Serviceable BYO 18650 Battery Holder + 52-Pin Mini-PCIe 4G LTE + Nano-SIM</figcaption>
+          <img src="assets/01_three_view_final.png" alt="CoTerm-1 Rev B orthographic three-view specification sheet with metal-dome keyboard and side RJ45" />
+          <figcaption>Rev B Three-View: Flush 55-Key Metal-Dome Membrane, Left I/O (RJ45 · USB-C UART · TF · PTT · Power) &amp; Rear Bay</figcaption>
         </figure>
         <figure>
-          <img src="assets/02_hero_desk_final.png" alt="CoTerm-1 desk hero render" />
-          <figcaption>Pocket Field Workflow: Single-Key Quick Actions, Live Voice Waveform &amp; Dual-Pane Diagnostics</figcaption>
+          <img src="assets/03_rear_modular_bay_annotated.png" alt="CoTerm-1 Rev B open rear modular bay showing RJ45 Ethernet, CP2102N USB-C UART, 18650 holder, and dedicated native-USB Mini-PCIe 4G slot" />
+          <figcaption>Rev B Modular Rear Bay: BYO 18650 + Dedicated Native-USB Mini-PCIe 4G + Nano-SIM + Side RJ45 &amp; Always-On USB-C UART</figcaption>
         </figure>
         <figure>
-          <img src="assets/05_kicad_hardware_overview.png" alt="CoTerm-1 KiCad 10 4-layer PCB and schematic overview" />
-          <figcaption>Full Open-Hardware Package: Schematics PDF, Gerber Preview, BOM, STEP &amp; CERN-OHL-S v2 License</figcaption>
+          <img src="assets/02_hero_desk_final.png" alt="CoTerm-1 Rev B desk hero render showing embossed metal-dome keyboard and live 21-bar voice waveform UI" />
+          <figcaption>Pocket Field Workflow: Embossed Metal-Dome Keyboard, Side RJ45/USB-C &amp; Live 21-Bar PTT Voice Waveform</figcaption>
         </figure>
       </div>
     </section>
@@ -214,16 +215,17 @@
     <section id="specs">
       <h2 class="section-title">Rev B Technical Specifications</h2>
       <table>
-        <tr><th>Board &amp; Open Hardware</th><td>122 × 143 × 1.60 mm 4-layer KiCad 10 PCB (0 ERC / 0 DRC; CERN-OHL-S v2 · <a href="https://github.com/ghkjgod/CoTerm-1/tree/main/hardware_rev_b" target="_blank" rel="noopener">Browse Rev B Files</a>)</td></tr>
+        <tr><th>Board &amp; Open Hardware</th><td>122 × 143 × 1.60 mm 4-layer ENIG KiCad 10 PCB (0 ERC / 0 DRC; CERN-OHL-S v2 · <a href="https://github.com/ghkjgod/CoTerm-1/tree/main/hardware_rev_b" target="_blank" rel="noopener">Browse Rev B KiCad &amp; Enclosure CAD</a>)</td></tr>
         <tr><th>MCU</th><td>Pre-certified ESP32-S3-WROOM-1-N16R8 (240 MHz dual-core, 16 MB Flash, 8 MB Octal PSRAM)</td></tr>
         <tr><th>Wired Ethernet (Rev B)</th><td>Davicom DM9051NP 10/100 SPI3 MAC/PHY + HanRun HR911105A side RJ45 MagJack w/ 2 kV isolation &amp; ESD protection</td></tr>
+        <tr><th>USB-C Debug &amp; Dedicated 4G</th><td>Onboard <code>CP2102N</code> self-powered USB-C UART + DevKitC DTR/RTS auto-flash (simultaneous serial debug while 4G runs); ESP32-S3 native USB (97.52 mm matched pair) dedicated exclusively to Mini-PCIe 4G</td></tr>
         <tr><th>Display</th><td>4.0" 480×320 landscape TFT (ST7796S SPI2) + capacitive touch, PWM backlight</td></tr>
-        <tr><th>Keyboard</th><td>55-key SSH-first QWERTY (5 physical rows, 6×10 TCA8418 I2C matrix w/ diodes: Esc, Tab, Ctrl, Fn, Space, BS, Enter, Arrows)</td></tr>
+        <tr><th>Metal-Dome Keyboard</th><td>55-key SSH-first QWERTY: 0.35 mm Ø5 mm stainless snap-dome array + 0.85 mm embossed matte PET overlay (1.35 mm peak stack) over paste-free ENIG front pads; <code>TCA8418</code> 6×10 I2C matrix + 55 rear <code>BAT54WS</code> diodes</td></tr>
         <tr><th>Voice &amp; Audio</th><td>Digital I2S MEMS Microphone (Knowles SPH0645LM4H-B) + tactile orange PTT button + live 21-bar input waveform</td></tr>
         <tr><th>Storage &amp; Wi-Fi Upload</th><td>MicroSD (TF) push-push slot + 3.875 MiB internal LittleFS + on-device WPA2 Web Key Upload portal</td></tr>
-        <tr><th>Power (Modular)</th><td>Standalone USB-C 5 V boot (BQ25895 + TPS63060) + removable Keystone 1042 18650 bay (BYO cell) + slide switch</td></tr>
-        <tr><th>Cellular (Modular)</th><td>52-pin Mini-PCIe USB-mode WWAN slot (LTC3119 3.8 V + 3.3 V Pin-24 + FSUSB42 USB mux) + Nano-SIM (BYO modem)</td></tr>
-        <tr><th>AI &amp; Network Tools</th><td>Model-agnostic BYOK (OpenAI / OpenRouter / Groq / Zhipu / custom HTTPS / LAN Ollama), editable STT, local <code>net_info</code> / <code>net_dns</code> / <code>net_ping</code> / <code>net_port_check</code></td></tr>
+        <tr><th>Power &amp; Enclosure CAD</th><td>Standalone USB-C 5 V boot (BQ25895 + TPS63060) + removable Keystone 1042 18650 bay (BYO); parametric 128 × 149 mm shell (26.95 mm bay / 18.00 mm grip · 6 watertight STL &amp; STEP solids)</td></tr>
+        <tr><th>Cellular &amp; Multi-Link</th><td>52-pin Mini-PCIe USB-mode WWAN slot (LTC3119 3.8 V + 3.3 V Pin-24 + dedicated native USB) + Nano-SIM (BYO modem); adaptive multi-network split-routing (isolated RJ45 rack LAN SSH + 4G/Wi-Fi AI uplink)</td></tr>
+        <tr><th>AI &amp; Network Tools</th><td>Model-agnostic BYOK (OpenAI / OpenRouter / Groq / Zhipu / custom HTTPS / LAN Ollama), 12-step incident harness w/ TF overflow, editable STT, local <code>net_info</code> / <code>net_dns</code> / <code>net_ping</code> / <code>net_port_check</code></td></tr>
       </table>
 
       <div class="notice">

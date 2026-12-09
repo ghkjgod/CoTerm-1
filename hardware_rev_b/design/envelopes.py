@@ -1,7 +1,5 @@
 ﻿"""Dimensioned mechanical interference models, in KiCad's component (+Z) coordinates."""
-import sys
-from circuit import ROOT,OUT,matrix
-sys.path.insert(0,str(ROOT/".work/occ"))
+from circuit import OUT, KEYBOARD_HEIGHT, key_width, matrix
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
 from OCP.gp import gp_Pnt
 from OCP.STEPControl import STEPControl_Writer,STEPControl_AsIs
@@ -37,8 +35,10 @@ box(-3.35,-1.35,.05,6.7,2.7,1.45,metal);box(-1.1,-2.4,1.05,1.8,1.2,1.2,body);sav
 # Separate STEP equivalents for the inherited VRML assembly envelopes.
 box(7,-80.54,.65,108,60.88,1.6);box(13.715,-80.54,2.25,94.57,60.88,3.55);box(19.24,-77.94,5.8,83.52,55.68,.19)
 box(-1.5,-84.55,-3.9,1.9,5.1,2.2)
+box(2.57,-134.18,.02,116.86,44.46,KEYBOARD_HEIGHT-.17)
 for _,key,_,_,_,_,cx,cy in matrix:
-    w=18 if key=="Space" else 8.6;box(cx-w/2,-cy-3.5,1.7,w,7,1.9)
+    w=key_width(key)
+    box(cx-w/2,-cy-3.5,KEYBOARD_HEIGHT-.15,w,7,.15)
 save("Front_assembly_envelope",False)
 box(-6.15,-6.875,.02,12.3,13.75,.22);box(-6.485,-6.9,1.22,12.97,13.8,.22)
 for xx in [-6.49,6.07]:box(xx,-6.9,.24,.42,13.8,.98)

@@ -43,10 +43,13 @@ block(61,50.1,108,60.88,.65,2.25,"0.08 0.12 0.13",.7)
 block(61,50.1,94.57,60.88,2.25,5.8,"0.12 0.13 0.14",.55)
 block(61,50.1,83.52,55.68,5.78,5.99,"0.035 0.07 0.08",.3)
 block(-.55,82,1.9,5.1,-3.9,-1.7,"0.95 0.31 0.06",.4)
+(MODELS/"Display_envelope.wrl").write_text("#VRML V2.0 utf8\n"+"\n".join(geo)+"\n")
+block(61,111.95,116.86,44.46,.02,KEYBOARD_HEIGHT-.15,"0.11 0.14 0.15",1.3)
 for n,key,row,col,er,ec,x,y in matrix:
-    cap=18 if key=="Space" else 8.6
+    cap=key_width(key)
     name={"Grave":"\x60","Minus":"-","Slash":"/","Semi":";","Bksp":"BS","Up":"^","Down":"v","Left":"<","Right":">"}.get(key,key)
-    block(x,y,cap,7,1.7,3.6,"0.13 0.16 0.17",.65);legend(name,x,y,3.61)
+    block(x,y,cap,7,KEYBOARD_HEIGHT-.16,KEYBOARD_HEIGHT,"0.14 0.18 0.19",.65)
+    legend(name,x,y,KEYBOARD_HEIGHT+.001)
 from keyboard_svg import write
 write()
 save("Front_assembly_envelope")

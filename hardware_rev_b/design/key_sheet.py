@@ -1,8 +1,8 @@
-"""Draw a physical key row as repeated switch/steering-diode circuits."""
+"""Draw a physical key row as repeated dome-contact and steering-diode circuits."""
 def key_page(group,entries,api):
     uid,q,prop,eff,label,text=api
-    body=text(group+"    /    switch and steering diode",16,19,2.4)
-    body+=text("Rows idle high. A pressed switch conducts into the active low column.",16,26,1.35)
+    body=text(group+"    /    ENIG dome and rear steering diode",16,19,2.4)
+    body+=text("A closed dome conducts into the active low column. Contacts are part of PCB1.",16,26,1.35)
     for i in range(0,len(entries),2):
         index=i//2
         # Three key cells per line preserve the physical left-to-right sequence.
@@ -10,7 +10,8 @@ def key_page(group,entries,api):
         sw,diode=entries[i][0],entries[i+1][0]
         path="/"+uid("root")+"/"+uid("sheet/"+group)
         for part,symbol,cx,rot in [(sw,"SW",x,0),(diode,"D",x+22.86,180)]:
-            body+=f'(symbol(lib_id "CoTerm:{symbol}")(at {cx:.3f} {y:.3f} {rot})(unit 1)(in_bom yes)(on_board yes)(dnp no)(uuid {uid(part.ref)})'
+            in_bom="no" if part is sw else "yes"
+            body+=f'(symbol(lib_id "CoTerm:{symbol}")(at {cx:.3f} {y:.3f} {rot})(unit 1)(in_bom {in_bom})(on_board yes)(dnp no)(uuid {uid(part.ref)})'
             body+=prop("Reference",part.ref,cx,y-6.35)+prop("Value",part.value,cx,y-3.81)+prop("Footprint",part.fp,show=False)+prop("MPN",part.mpn,show=False)
             body+=f'(instances(project "CoTerm-1_RevB"(path "{path}"(reference "{part.ref}")(unit 1)))))'
         left,mid,right=x+5.08,x+11.43,x+17.78

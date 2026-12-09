@@ -4,6 +4,8 @@ from collections import defaultdict
 import csv
 groups=defaultdict(list)
 for p in parts:
+    if p.fp==DOME:
+        continue
     key=p.mpn,p.fp,p.usd
     groups[key].append(p)
 rows=[]
@@ -20,9 +22,9 @@ extra=[
 ("TH1","Cell-wall probe, secured against cylindrical cell","Insulated 10k probe with mating PH plug",1,"103AT-2 + PHR-2 + crimp harness",(.92,.76,.65)),
 ("PCB1","Four-layer ENIG, 1.6 mm, 1 oz; filled and capped via-in-pad, impedance coupon","122 x 143 mm",1,"CoTerm-1 Rev B board drawing",(7.8,5.4,4.4)),
 ("CASE1","Case shells, removable door and orange PTT actuator","PC/ABS, budgetary",1,"CoTerm custom enclosure; tooling excluded",(10.4,6.9,5.8)),
-("KEYMAT1","55 engraved keytops and retainers, guided wide spacebar","Custom switch overlay",1,"CoTerm keymat per keyboard drawing; tooling excluded",(6.2,4.55,3.85)),
+("DOMEMAT1","55-key stainless snap-dome and 3M PSA array, 0.35 mm; embossed matte PET graphic overlay, 0.85 mm nominal web plus up to 0.15 mm emboss","Laminated dome array + graphic overlay",1,"Custom CoTerm dome array and graphic overlay RFQ",(3.2,2.35,1.85)),
 ("HW1","Display spacer, bezel gasket, screws, two modem spacers and shell inserts","Hardware set",1,"Custom hardware kit; match standoff to connector",(1.45,1.1,.96))]
-for ref,dsc,fp,n,pn,price in extra:put("BASE",ref,dsc,fp,n,pn,price,"Procurement allowance; approval of sample required")
+for ref,dsc,fp,n,pn,price in extra:put("BASE",ref,dsc,fp,n,pn,price,"Pre-RFQ planning estimate; sample qualification required")
 for ref,dsc,fp,pn,price in [
     ("CELL1","Removable single cell, bare flat-top, 4.20 V full charge","18650","Molicel INR-18650-P28A",4.5),
     ("LTE-NA","North America candidate; verify carrier/USB composition","Full-size USB Mini Card","Telit LE910C1-NA mPCIe",68),

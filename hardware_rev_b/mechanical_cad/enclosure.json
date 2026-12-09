@@ -1,0 +1,28 @@
+{
+  "board": [122.0, 143.0, 1.6],
+  "shell": [128.0, 149.0, 6.0],
+  "mounts": [[4.0, 4.0], [117.0, 5.0], [4.0, 138.5], [118.0, 138.5]],
+  "door_screws": [[13.0, 17.0], [114.0, 13.7], [13.0, 133.0], [110.0, 133.0]],
+  "upper_front_z": 4.3,
+  "lower_front_z": 1.45,
+  "upper_back_z": -22.65,
+  "lower_back_z": -16.55,
+  "split_z": -0.75,
+  "seam_clearance": 0.08,
+  "grip_transition_y": 89.0,
+  "wall": 1.8,
+  "rear_skin": 1.45,
+  "display_center": [61.0, 50.1],
+  "display_module": [108.0, 60.88, 3.85],
+  "display_window": [84.12, 56.28],
+  "keyboard_pocket": [2.35, 89.5, 119.65, 134.4],
+  "service_opening": [9.0, 9.0, 117.0, 140.0],
+  "port_cutouts": {
+    "J9": {"axis": "left", "dy": -4.44, "z": -8.25, "width": 16.7, "height": 13.85, "radius": 0.6},
+    "J3": {"axis": "left", "dy": 0.0, "z": -3.15, "width": 10.4, "height": 4.25, "radius": 1.0},
+    "J4": {"axis": "left", "dy": 0.425, "z": -2.95, "width": 15.1, "height": 3.2, "radius": 0.55},
+    "SW58": {"axis": "left", "dy": 0.0, "z": -2.45, "width": 5.4, "height": 2.65, "radius": 0.52},
+    "SW60": {"axis": "left", "dy": -0.80, "z": -3.05, "width": 8.0, "height": 3.15, "radius": 0.5},
+    "MK1": {"axis": "front", "dx": 0.0, "dy": -0.71, "diameter": 1.2}
+  }
+}

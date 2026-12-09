@@ -1,56 +1,65 @@
-# CoTerm-1 Rev A — 55-Key SSH Keyboard & Industrial Design Correction Brief
+# CoTerm-1 Rev B — 55-Key Stainless Metal-Dome Keyboard & Parametric Enclosure Brief
 
-> **Purpose**: Document the exact engineering corrections moving from the early AI concept sketch (`三视图.jpg`) to the Crowd Supply / Rev A manufacturable design (aligned with `hardware/kicad/`).
-
----
-
-## 1. Fixes Applied Over Early Concept Sketch (`三视图.jpg`)
-
-| Issue in Early `三视图.jpg` | Rev A Engineering Correction |
-| --- | --- |
-| Keyboard missing **Space**, **Esc**, **Tab**, **Backspace**; duplicate Enter keys | Replaced with **55-key (5×11) TCA8418 SSH-First QWERTY Matrix** with dedicated `Esc`, `Tab`, `Ctrl`, `Fn`, `Alt`, `Shift`, centered wide `Space`, `Backspace`, single `Enter`, and 4-way arrow cluster |
-| Screen showed garbled AI placeholder text and wrong label `AI Agent` | All campaign visuals composite **100% authentic 480×320 English LVGL screenshots** rendered directly from the `CoTerm-1` firmware (`CoTerm-1` top bar + `AI Assistant` side pane) |
-| Side profile appeared ~15 mm thick (physically impossible for an 18650 cell) | Corrected enclosure thickness target to **~25–27 mm** (realistic stack-up for 18 mm 18650 cell + holder + 1.6 mm 4-layer PCB + 4.0" IPS LCD + front/rear translucent walls) |
-| Rear ESP32 chip silkscreen garbled; Mini-PCIe card clipped right edge | Aligned to real `hardware/kicad/` Rev A PCB footprint: pre-certified `ESP32-S3-WROOM-1-N16R8` with top-edge RF keepout, proper interior setback for 52-pin Mini-PCIe + M2 standoffs + Nano-SIM + IPEX 4G FPC antenna |
-| Implied 18650 & 4G card included by default | Standard Edition clearly presented as **Modular BYO 18650 & Mini-PCIe 4G** (runs directly from USB-C 5 V with bay empty) |
+> **Purpose**: Document the finalized **CoTerm-1 Rev B** keyboard, electrical I/O, and parametric 3D mechanical architecture (aligned with `hardware_rev_b/kicad/` and `hardware_rev_b/exports/enclosure/`).
 
 ---
 
-## 2. 55-Key SSH-First QWERTY Matrix Layout (5 Physical Rows / 6×10 `TCA8418` Matrix)
+## 1. Key Upgrades from Concept Sketch (`三视图.jpg`) & Rev A → Rev B Final
 
-Designed for thumb typing on the **122 × 143 × 1.6 mm** 4-layer Rev A board, giving single-press access to essential Linux, SSH, and Vim control keys. Physically arranged in 5 clean rows (12, 11, 11, 11, and 10 switches with an 18 mm centered spacebar), wired electrically as a **6-row × 10-column `TCA8418` matrix** (within the IC's 8×10 max limit) with `BAT54WS` steering diodes on every switch (see `hardware/interfaces.md` and `hardware/exports/keyboard.svg` for exact scan codes and switch coordinates):
+| Subsystem | Early Sketch / Rev A | Rev B Final Engineering Design |
+| --- | --- | --- |
+| **Keyboard Mechanics** | Rev A: 55× discrete Alps `SKQGAFE010` tact switches + custom molded keycaps (`3.6 mm` above front PCB) | **55-key stainless metal-dome array (0.35 mm PSA + Ø5 mm 4-leg domes) + 0.85 mm embossed matte PET overlay (`1.35 mm` peak stack in `1.45 mm` bezel pocket)** over **paste-free ENIG concentric gold pads** on `F.Cu` (`y = 89–138 mm` 100% flat!); all 55 `BAT54WS` diodes moved to `B.Cu`. Cuts 100-unit BOM by **~\$10.00/unit** (\$91.42 total) |
+| **USB-C & 4G Architecture** | Rev A: `FSUSB42` USB mux shared ESP32-S3 native USB between USB-C and Mini-PCIe 4G (could not debug USB-C while 4G ran) | **Dedicated self-powered `CP2102N-A02-GQFN24` USB-C UART + stock `esptool` DevKitC auto-reset (`Q10`/`Q11`)** on `J3`, while **ESP32-S3 native USB (`GPIO19/20`, 97.521/97.521 mm matched pair)** connects exclusively to `J5` Mini-PCIe 4G. `GPIO18` freed alongside `GPIO47` |
+| **Wired Ethernet** | None | **Davicom `DM9051NP` 10/100 SPI3 MAC/PHY + HanRun `HR911105A` side RJ45 MagJack** (2 kV chassis RC isolation, 4-layer magnetics keepouts, `U7 ROW6` hardware reset) + adaptive multi-link split-routing (RJ45 LAN SSH + 4G/Wi-Fi AI uplink) |
+| **Enclosure Profile** | Uniform ~27 mm block | **Parametric 128.0 × 149.0 mm R6 stepped shell**: **26.95 mm** upper 18650 battery bay tapering down to a sleek **18.00 mm** ergonomic lower metal-dome keyboard grip (`6` watertight STL + `6` validated OpenCASCADE STEP solids) |
+| **Screen Visuals** | Early garbled AI placeholder | 100% authentic 480×320 English **Tactile 2.0 LVGL 9.3** firmware screenshots composited cleanly into all hero/three-view visuals |
+
+---
+
+## 2. 55-Key SSH-First QWERTY Metal-Dome Matrix (`TCA8418` 6×10)
+
+Preserves the exact Rev A/B 5-row physical coordinates on the **122 × 143 × 1.60 mm** 4-layer ENIG board (`12, 11, 11, 11, 10` switches with an **18.0 mm centered Spacebar**), wired electrically as a **6-row × 10-column `TCA8418` I2C matrix** with hardware debouncing, 10-event FIFO, `KEY_IRQ` interrupt, and 55 rear-mounted `BAT54WS` anti-ghosting diodes (see `hardware_rev_b/interfaces.md` and `hardware_rev_b/exports/keyboard.svg`):
 
 ```text
-Row 0 (12): [Esc ] [ 1 ] [ 2 ] [ 3 ] [ 4 ] [ 5 ] [ 6 ] [ 7 ] [ 8 ] [ 9 ] [ 0 ] [ BS ]
-Row 1 (11): [Tab ] [ Q ] [ W ] [ E ] [ R ] [ T ] [ Y ] [ U ] [ I ] [ O ] [ P ]
-Row 2 (11): [Ctrl] [ A ] [ S ] [ D ] [ F ] [ G ] [ H ] [ J ] [ K ] [ L ] [Enter]
-Row 3 (11): [Shft] [ Z ] [ X ] [ C ] [ V ] [ B ] [ N ] [ M ] [ , ] [ . ] [ ↑ ]
-Row 4 (10): [ Fn ] [Alt] [ ` ] [ - ] [     Space     ] [ / ] [ ; ] [ ← ] [ ↓ ] [ → ]
+Row 0 (12): [Esc ] [1/F1] [2/F2] [3/F3] [4/F4] [5/F5] [6/F6] [7/F7] [8/F8] [9/F9] [0/F10] [ BS ]
+Row 1 (11): [Tab ] [ Q ]  [ W ]  [ E ]  [ R ]  [ T ]  [ Y ]  [ U ]  [ I ]  [ O ]  [  P  ]
+Row 2 (11): [Ctrl] [ A ]  [ S ]  [ D ]  [ F ]  [ G ]  [ H ]  [ J ]  [ K ]  [ L ]  [Enter]
+Row 3 (11): [Shft] [ Z ]  [ X ]  [ C ]  [ V ]  [ B ]  [ N ]  [ M ]  [ , ]  [ . ]  [  ↑  ]
+Row 4 (10): [ Fn ] [Alt]  [ ` ]  [ - ]  [      Space (18 mm)      ] [ / ]  [ ; ]  [ ← ] [ ↓ ] [ → ]
 ```
 
-### High-Frequency `Fn` Layer (Linux / CoTerm-1 Shortcuts)
-- `Fn + 1..0`: Send `F1..F10` (or CoTerm-1 system shortcuts: `Fn+2` Focus, `Fn+3` Host cycle, `Fn+4` Connect/Disconnect, `Fn+6` Local, `Fn+7` Settings, `Fn+8` Full-screen 80×24 toggle, `Fn+9` Remote F-key prefix)
-- `Fn + Tab`: Switch focus (SSH Terminal ↔ AI Assistant)
-- `Fn + Space`: Toggle English / Built-in Pinyin IME
-- `Fn + Q..P` / Symbols: Quick access to `~` `` ` `` `!` `@` `#` `$` `%` `^` `&` `*` `(` `)` `_` `+` `[` `]` `{` `}` `\` `|` `:` `;` `'` `"` `<` `>` `?`
-- Real dedicated **`Ctrl`** key means `Ctrl+C`, `Ctrl+D`, `Ctrl+Z`, `Ctrl+L`, `Ctrl+A..Z` work natively without awkward workarounds (while keeping `Fn+C/D/L/Z` compatibility for CardKB muscle memory).
+### ENIG Metal-Dome PCB & Membrane DFM Contract
+- **Contact Geometry (`CoTerm:MetalDome_4p5mm_ENIG`)**: Outer ring Ø4.4 mm / Ø3.2 mm (`ROW0–5`) with lower leg-clearance gap + inner center disc Ø1.5 mm (`K1–K55`), sized for standard **Ø5.0 mm 4-leg stainless snap domes (180–200 gf, 1M+ cycles)**.
+- **Paste-Free ENIG Surface**: Contact pads open `F.Cu` + `F.Mask` only (**`F.Paste` strictly omitted**); via-in-pad filled, capped, and planarized.
+- **100% Flat Front Lamination Deck (`y = 89..138 mm`)**: Zero raised SMD components, solder joints, or silkscreen bumps inside the dome adhesive perimeter (`D1–D55` live on `B.Cu`).
 
 ---
 
-## 3. Realistic Mechanical Stack-Up Budget (Z-Axis)
+## 3. Rev B Mechanical Stack-Up Budget (Z-Axis, Parametric CAD)
 
-| Layer (Front → Rear) | Thickness (mm) | Engineering Note |
+| Zone / Layer | Thickness (mm) | Engineering Note |
 | --- | --- | --- |
-| Front translucent PC bezel + 4.0" glass lens recess | 1.8 | Flush glass/bezel lip protecting IPS panel |
-| 4.0" 480×320 IPS TFT + touch panel + foam gasket | 3.6 | Overlaps upper front half of PCB |
-| Main 4-layer FR-4 PCB (component clearance both sides) | 1.6 | Front side: LCD FPC + 55-key SMD switches; Rear side: MCU, PMIC, Mini-PCIe, 18650 holder |
-| Rear bay height (dominated by 18650 cell Ø18.4 mm + holder base) | 19.5 | Mini-PCIe H=5.6 mm + modem (~3.2 mm) + Nano-SIM sit well inside this 19.5 mm envelope |
-| Rear translucent smoked service cover (4× M2.5 captive screws) | 1.5 | Tool-assisted quick access to 18650, Mini-PCIe 4G, and Nano-SIM |
-| **Total Realistic Enclosure Thickness** | **~26.5 – 28.0 mm** | Honest pocketable cyberdeck profile (comparable to a thick retro handheld / walkie-talkie) |
+| **Upper Section (Battery & Display Bay)** | **26.95** | Front lip (`0.45`) + thin 4.0" IPS stack (`3.85`) + 4-layer ENIG PCB (`1.60`) + 18650 bay budget (`19.60`, clears `13.30 mm` RJ45 by `6.05 mm`) + rear service skin (`1.45`) |
+| **Lower Section (Metal-Dome Keyboard Grip)** | **18.00** | Flush **1.45 mm pocket** holding **1.35 mm peak membrane stack** (`0.35 mm` PSA dome sheet + `0.85 mm` matte PET overlay + `0.15 mm` tactile emboss) + `1.60 mm` PCB + lower component cavity (`D1–D55`, Mini-PCIe 4G, Nano-SIM) |
+| **Overall Outer Envelope** | **128.0 × 149.0** | `R6.0 mm` rounded corners, 4× M2.5 corner bosses (`H1–H4`), captive flanged orange PTT actuator aligned to rotated `SW58` |
+
+### Left-Edge I/O Cutout Order (Top → Bottom, Exact CAD Coordinates)
+1. **`J9` RJ45 Ethernet MagJack** (`16.7 × 13.85 mm`)
+2. **`J3` USB-C (Always-On CP2102N UART + 5 V Power)** (`10.4 × 4.25 mm`)
+3. **`J4` MicroSD (TF) Push-Push Slot** (`15.1 × 3.20 mm`)
+4. **`SW58` Tactile Orange PTT Actuator** (`5.4 × 2.65 mm`)
+5. **`SW60` Physical Slide Power Switch** (`8.0 × 3.15 mm`)
+*(Plus top-front **`MK1` I2S MEMS Mic Acoustic Port** Ø1.2 mm at `x = 65.0, y = 4.29 mm`.)*
 
 ---
 
-## 4. Visual Asset Usage Policy for Crowd Supply
+## 4. Parametric 3D CAD Deliverables (`hardware_rev_b/exports/enclosure/`)
 
-- **Pre-Launch / Proposal Stage**: Clearly label all 3D/concept renders as *"Industrial Design Concept / CAD Target — EVT Prototype In Progress"* alongside real screenshots from the running firmware and KiCad 10 PCB/schematic exports from `hardware/exports/`.
-- **Campaign Launch Stage**: Replace concept hero shots with **unedited real photographs and uncut video of the working EVT/DVT physical hardware**, keeping the CAD cutaway / KiCad PCB renders as supplementary technical diagrams.
+Generated deterministically from `hardware_rev_b/design/enclosure_cad.py` + `hardware_rev_b/mechanical_cad/enclosure.json` (all 6 STL meshes watertight, all 6 STEP solids validated with zero nominal part overlap):
+- `CoTerm-1_RevB_Front_Shell.{step,stl,wrl}`
+- `CoTerm-1_RevB_Dome_Keyboard_Overlay.{step,stl,wrl}`
+- `CoTerm-1_RevB_Rear_Chassis.{step,stl,wrl}`
+- `CoTerm-1_RevB_Service_Door.{step,stl,wrl}`
+- `CoTerm-1_RevB_PTT_Actuator.{step,stl,wrl}`
+- `CoTerm-1_RevB_Full_Enclosure_Assembly.{step,stl,wrl}`
+- `enclosure_orthographic.{svg,png}` & `enclosure_validation.json`

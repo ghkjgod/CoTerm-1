@@ -50,7 +50,32 @@ SHEETS=list(dict.fromkeys(p.sheet for p in parts))
 ROOT_ID=uid("root")
 groups=defaultdict(list)
 registry={}
+bridge_name=BRIDGE_SYMBOL.split(":")[1]
+bridge_symbol=(KICAD/"symbols/Interface_USB.kicad_sym").read_text(encoding="utf8").split(
+    f'\n\t(symbol "{bridge_name}"',1)[1].split('\n\t(symbol "',1)[0].rstrip()
+
+def bridge_pins():
+    for pin in re.split(r'\n\s*\(pin (?=\w+ \w+)',bridge_symbol)[1:]:
+        num=re.search(r'\(number "([^"]+)',pin)[1]
+        x,y,angle=map(float,re.search(r'\(at ([^)]+)',pin)[1].split())
+        yield num,x,y,angle
+
+def bridge_power(x,y):
+    def wire(x1,y1,x2,y2):
+        return (f'(wire (pts (xy {x1:.3f} {y1:.3f})(xy {x2:.3f} {y2:.3f}))'
+                f'(stroke(width 0)(type default))(uuid {uid(f"U10wire/{x1}/{y1}/{x2}/{y2}")}))')
+    top=y-30.48
+    bottom=y+30.48
+    return (''.join(wire(x+dx,y-27.94,x+dx,top) for dx in (-2.54,0,2.54))
+            + wire(x-2.54,top,x,top)+wire(x,top,x+2.54,top)
+            + f'(junction(at {x:.3f} {top:.3f})(diameter 0)(color 0 0 0 0)(uuid {uid("U10-power-junction")}))'
+            + label("3V3",x+2.54,top,True,"U10-power")
+            + wire(x,y+27.94,x,bottom)+label("GND",x,bottom,True,"U10-ground"))
+
 for p in parts:
+    if p.ref=="U10":
+        groups[p.sheet].append((p,BRIDGE_SYMBOL,list(bridge_pins()),33.02))
+        continue
     name,pat,pins,h=library(p)
     if name in registry:assert registry[name]==pat,name
     registry[name]=pat;groups[p.sheet].append((p,name,pins,h))
@@ -71,7 +96,7 @@ def write():
         notes={
             "Power path":"BT1 through Q1 and Q4/Q5 to the protected pack. U2 selects USB or pack. U3 supplies 3V3.",
             "Modem supply":"U4 converts SYS to 3.79 V. Keep both switch loops tight. Check burst voltage directly at the slot.",
-            "MCU and USB":"USB_SEL low selects the receptacle. UART0 remains accessible when the native USB port hosts the modem.",
+            "MCU and USB":"J3 connects to the self-powered UART0 bridge. Native USB goes directly to the LTE card at J5.",
             "Storage and SIM":"J5 pins 2/39/41/52 use V_LTE. U8 powers pin 24 at 3.3 V. J6 takes SIM power from the card.",
             "Display and microphone":"J7 carries the panel SPI bus and I2C touch signals. MK1 samples the left I2S slot through its acoustic inlet.",
             "Keyboard controller":"U7 scans R0 to R5 and C0 to C9. Read the key event FIFO on KEY_IRQ; the next five sheets follow the physical rows."
@@ -85,10 +110,16 @@ def write():
                 x+=76.2;y=26.67
             origin=y+h+5.08
             used.add(sym)
-            body+=f'(symbol (lib_id "CoTerm:{sym}")(at {x:.3f} {origin:.3f} 0)(unit 1)(in_bom yes)(on_board yes)(dnp no)(uuid {uid(p.ref)})'+prop("Reference",p.ref,x,y)+prop("Value",p.value,x,y+2.54)+prop("Footprint",p.fp,show=False)+prop("MPN",p.mpn,show=False)+f'(instances(project "CoTerm-1_RevB"(path "{path}"(reference {q(p.ref)})(unit 1)))))'
+            lib_id=sym if sym==BRIDGE_SYMBOL else "CoTerm:"+sym
+            body+=f'(symbol (lib_id "{lib_id}")(at {x:.3f} {origin:.3f} 0)(unit 1)(in_bom yes)(on_board yes)(dnp no)(uuid {uid(p.ref)})'+prop("Reference",p.ref,x,y)+prop("Value",p.value,x,y+2.54)+prop("Footprint",p.fp,show=False)+prop("MPN",p.mpn,show=False)+f'(instances(project "CoTerm-1_RevB"(path "{path}"(reference {q(p.ref)})(unit 1)))))'
+            if sym==BRIDGE_SYMBOL:
+                body+=bridge_power(x,origin)
             for num,xx,yy,right in pinpos:
                 px,py=x+xx,origin-yy
                 tag=p.ref+"."+num
+                if sym==BRIDGE_SYMBOL:
+                    if right in (90,270):continue
+                    right=right==180
                 if p.pins[num]:body+=label(p.pins[num],px,py,right,tag)
                 elif p.types.get(num)!="no_connect":body+=f'(no_connect(at {px:.3f} {py:.3f})(uuid {uid(tag)}))'
             y+=2*h+12.7
@@ -98,7 +129,9 @@ def write():
                 j += 5 if group=="Ethernet" else 0
                 sx,sy=377.19,50.8+10.16*j
                 body+=f'(symbol(lib_id "power:PWR_FLAG")(at {sx} {sy:.3f} 0)(unit 1)(in_bom yes)(on_board yes)(uuid {uid("flag"+net)})'+prop("Reference","#FLG0"+str(j+1),show=False)+prop("Value","PWR_FLAG",sx,sy-4)+f'(instances(project "CoTerm-1_RevB"(path "{path}"(reference "#FLG0{j+1}")(unit 1)))))'+label(net,sx,sy,True,"flagnet"+net)
-        lib='\n'.join(registry[k].replace('{name}',"CoTerm:"+k) for k in sorted(used))
+        lib='\n'.join(registry[k].replace('{name}',"CoTerm:"+k) for k in sorted(used) if k!=BRIDGE_SYMBOL)
+        if BRIDGE_SYMBOL in used:
+            lib+=f'\n(symbol "{BRIDGE_SYMBOL}"'+bridge_symbol
         if group in ("Power path","Ethernet"):
             ps=(KICAD/"symbols/power.kicad_sym").read_text(encoding='utf8')
             flag=ps.split('\n\t(symbol "PWR_FLAG"',1)[1].split('\n\t(symbol "',1)[0].rstrip()

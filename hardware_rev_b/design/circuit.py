@@ -17,7 +17,7 @@ KEYS = [
 ]
 GPIO = {0:"BOOT_N",1:"ETH_SCLK",2:"ETH_MOSI",4:"ETH_MISO",5:"PTT_N",6:"KEY_IRQ",7:"SCL",8:"SDA",
         9:"LCD_CS",10:"LCD_DC",11:"LCD_MOSI",12:"LCD_CLK",13:"LCD_RST",14:"BL_PWM",
-        15:"SD_CLK",16:"SD_CMD",17:"SD_D0",18:"USB_SEL",19:"USB_N",20:"USB_P",21:"LTE_EN",
+        15:"SD_CLK",16:"SD_CMD",17:"SD_D0",18:"-",19:"USB_N",20:"USB_P",21:"LTE_EN",
         38:"MIC_CLK",39:"MIC_WS",40:"MIC_DATA",41:"ETH_CS",42:"TP_IRQ",43:"UART_TX",44:"UART_RX",48:"ETH_INT"}
 @dataclass
 class Part:
@@ -59,6 +59,15 @@ RFP="Resistor_SMD:R_0603_1608Metric"
 CFP="Capacitor_SMD:C_0603_1608Metric"
 SOT="Package_TO_SOT_SMD:SOT-23"
 KEY="Button_Switch_SMD:SW_SPST_SKQG_WithStem"
+DOME="CoTerm:MetalDome_4p5mm_ENIG"
+BRIDGE_SYMBOL="Interface_USB:CP2102N-Axx-xQFN24"
+BRIDGE_FOOTPRINT="Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm"
+DOME_ARRAY_HEIGHT=.35
+OVERLAY_HEIGHT=1.00
+KEYBOARD_HEIGHT=DOME_ARRAY_HEIGHT+OVERLAY_HEIGHT
+def key_width(key):
+    return 18 if key=="Space" else 8.6
+
 def r(n,val,a,b,x,y,**kw):
     suffix=val[-1].upper() if val[-1].lower() in ("k","m") else "R"
     digits=val[:-1] if suffix in ("K","M") else val
@@ -131,12 +140,23 @@ usbpins.update(B5="CC2",SH=G)
 add("J3","USB-C","Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",usbpins,(4,46),.84,"USB4105-GF-A",rot=90)
 for i,n in enumerate(["CC1","CC2"]):r(20+i,"5.1k",n,G,12,44+i*2);tvs(60+i,n,9,44+i*2)
 tvs(62,"PORT_P",11,49);tvs(63,"PORT_N",11,51);tvs(64,"VBUS",10,42)
-stock("U6","Interface_USB","FSUSB42MUX","FSUSB42MUX","3V3 USB_SEL USB_P USB_N GND PORT_N PORT_P MODEM_N MODEM_P GND",(17,44),.66)
-c(27,"100n",P,G,23,41);r(22,"100k","USB_SEL",G,17,48)
+stock("U10",*BRIDGE_SYMBOL.split(":"),"CP2102N-A02-GQFN24",
+      "- GND PORT_P PORT_N 3V3 3V3 3V3 USB_VBUS_SNS USB_BR_RST - - - - - - - - - USB_RTS UART_BR_RX UART_BR_TX - USB_DTR - GND",
+      (17,44),1.45,fp=BRIDGE_FOOTPRINT,rot=90)
+c(56,"4.7u",P,G,22,44.6);c(57,"100n",P,G,20.48,47)
+r(56,"10k","USB_DTR","AUTO_EN_BASE",55.2,29.8)
+r(57,"10k","USB_RTS","AUTO_BOOT_BASE",56.28,31.48)
+r(58,"470","UART_BR_TX","UART_RX",20.2,51)
+r(59,"470","UART_BR_RX","UART_TX",23.4,50)
+r(60,"22.1k","VBUS","USB_VBUS_SNS",16.2,48)
+r(61,"47.5k","USB_VBUS_SNS",G,17,50)
+r(62,"1k",P,"USB_BR_RST",25.35,46.4)
+add("Q10","MMBT3904",SOT,"AUTO_EN_BASE USB_RTS EN",(61,21.4),.04,names={1:"B",2:"E",3:"C"})
+add("Q11","MMBT3904",SOT,"AUTO_BOOT_BASE USB_DTR BOOT_N",(65,21.4),.04,names={1:"B",2:"E",3:"C"})
 r(23,"2.2k",P,"SCL",46,26);r(24,"2.2k",P,"SDA",46,28)
 add("D65","green","LED_SMD:LED_0603_1608Metric",{1:"CHG_STAT",2:"LED_A"},(70,22),.04,"LTST-C190KGKT",side="F")
 r(25,"1k","SYS","LED_A",70,25)
-add("SW58","PTT","Button_Switch_SMD:Panasonic_EVQPUJ_EVQPUA",{1:"PTT_EXT",2:G},(2.5,82),.32,"EVQ-PUJ02K",rot=90)
+add("SW58","PTT","Button_Switch_SMD:Panasonic_EVQPUJ_EVQPUA",{1:"PTT_EXT",2:G},(2.5,82),.32,"EVQ-PUJ02K",rot=270)
 r(26,"10k",P,"PTT_N",10,81);r(27,"1k","PTT_EXT","PTT_N",7,80);c(28,"100n","PTT_N",G,10,83);tvs(66,"PTT_EXT",7,83)
 
 sheet="Storage and SIM"
@@ -154,7 +174,7 @@ add("U8","AP2127K-3.3TRG1","Package_TO_SOT_SMD:SOT-23-5","V_LTE GND V_LTE - LTE_
 c(35,"1u","V_LTE",G,23,84,side="F")
 c(36,"1u","LTE_IO_3V3",G,29,84,side="F")
 for i in [4,9,15,18,21,26,27,29,34,35,37,40,43,50]:slot[i]=G
-slot.update({8:"SIM_VCC",10:"SIM_IO",12:"SIM_CLK",14:"SIM_RST",20:"W_DISABLE_N",36:"MODEM_N",38:"MODEM_P","MP":G})
+slot.update({8:"SIM_VCC",10:"SIM_IO",12:"SIM_CLK",14:"SIM_RST",20:"W_DISABLE_N",36:"USB_N",38:"USB_P","MP":G})
 add("J5","LTE ONLY 3.8V","Connector_PCBEdge:BUS_PCI_Express_Mini",slot,(28,89.5),1.85,"67910-5700")
 add("J6","Nano SIM push-push","CoTerm:SIM8066",{"1":"SIM_VCC","2":"SIM_RST","3":"SIM_CLK","5":G,"6":None,"7":"SIM_IO","CD":None,"SH":G},(58.25,119.5),1.07,"SIM8066-6-1-14-01-A",rot=180)
 for i,n in enumerate(["SIM_IO","SIM_CLK","SIM_RST","SIM_VCC"]):tvs(73+i,n,52+i*2.8,105)
@@ -175,6 +195,21 @@ add("U7","TCA8418RTWR","Package_DFN_QFN:WQFN-24-1EP_4x4mm_P0.5mm_EP2.45x2.45mm",
 r(37,"10k",P,"KEY_IRQ",79,88);c(34,"100n",P,G,72,88)
 matrix=[]
 extra=0
+# Selected rear diode offsets clear the power slide, SIM and card fasteners.
+# Remaining diode positions share the original front footprint centers.
+diode_offsets={
+    1: (1, -0.3), 2: (0, -0.02), 3: (-2, 1.78), 4: (-0, -0.62), 5: (0, -0.82),
+    6: (0.4, 0.18), 7: (-1, 0.78), 8: (-0.2, -0.02), 9: (0, -0.02), 10: (-1, 1.58),
+    11: (0, -0.02), 12: (-0, -0.02), 13: (0.02, -0), 14: (-0.4, -0.2), 15: (-0.62, -0),
+    16: (-0.8, 0.8), 17: (-0.58, 1), 18: (-0.6, -0), 19: (-0.02, -0), 21: (-0.58, -0),
+    23: (-0.02, -0), 24: (-0.78, -0.02), 25: (0.4, -0.02), 26: (-0.02, -0.02), 27: (-2.8, -0.02),
+    28: (-2.38, -0.02), 29: (7, -0.02), 30: (1.78, -0.02), 31: (-0, -0.02), 32: (-0.58, -0.02),
+    33: (0, -0.02), 34: (0.58, -0.02), 35: (0.82, -0), 36: (-0.6, -0), 37: (-0.22, -0),
+    38: (-2.2, -0), 39: (2.3, 3.8), 40: (0, 3.8), 41: (1.78, -0), 43: (-0.58, -0),
+    45: (0.58, -0), 46: (2, -1.5), 47: (0.48, 1.5), 48: (0, -0.02), 49: (1, 1.5),
+    50: (0, 0.18), 51: (0, 0.18), 52: (0, 0.18), 53: (0, 0.18), 54: (0, -0.02),
+    55: (0, -0.02),
+}
 for row,keys in enumerate(KEYS):
     sheet="Keys "+str(row+1)
     for col,key in enumerate(keys):
@@ -184,8 +219,9 @@ for row,keys in enumerate(KEYS):
         y=94+row*8.9
         n=len(matrix)+1
         matrix.append((n,key,row,col,er,ec,x,y))
-        add("SW"+str(n),key,KEY,{1:f"ROW{er}",2:f"K{n}"},(x,y),.145,"SKQGAFE010",side="F")
-        add("D"+str(n),"BAT54WS","Diode_SMD:D_SOD-323",{1:f"COL{ec}",2:f"K{n}"},(x,y+4.1),.032,"BAT54WS-7-F",side="F")
+        add("SW"+str(n),key,DOME,{1:f"ROW{er}",2:f"K{n}"},(x,y),0,"PCB dome contacts",side="F")
+        dx,dy=diode_offsets.get(n,(0,0))
+        add("D"+str(n),"BAT54WS","Diode_SMD:D_SOD-323",{1:f"COL{ec}",2:f"K{n}"},(x+dx,y+4.1+dy),.032,"BAT54WS-7-F",rot=180)
 
 
 

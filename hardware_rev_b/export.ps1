@@ -24,6 +24,8 @@ $python = Join-Path $KiCadRoot 'bin/python.exe'
 if ($LASTEXITCODE -ne 0) { throw 'Board interface check failed' }
 & $python -B (Join-Path $PSScriptRoot 'design/keyboard_svg.py')
 if ($LASTEXITCODE -ne 0) { throw 'Keyboard drawing export failed' }
+& $python -B (Join-Path $PSScriptRoot 'design/interfaces.py')
+if ($LASTEXITCODE -ne 0) { throw 'Interface generation failed' }
 Plot @('sch','export','pdf','-o',(Join-Path $dest 'schematic.pdf'),$sch)
 Plot @('sch','export','svg','-o',$sheets,$sch)
 foreach ($svg in (Get-ChildItem -LiteralPath $sheets -Filter 'CoTerm-1*.svg')) {
@@ -39,6 +41,26 @@ foreach($side in @('front','back')) {
     if (!$SkipRender){
         $camera = if ($side -eq 'front') { 'top' } else { 'bottom' }
         Plot @('pcb','render','--side',$camera,'--width','1800','--height','2000','--quality','basic','--background','transparent','--zoom','0.86','-o',(Join-Path $dest "pcb_$side.png"),$pcb)
+    }
+}
+if (!$SkipRender) {
+    $name = 'coterm-revb-' + [Guid]::NewGuid().ToString('N') + '.kicad_pcb'
+    $bare = Join-Path ([IO.Path]::GetTempPath()) $name
+    $modelRoot = (Join-Path $PSScriptRoot 'kicad').Replace('\','/')
+    $payload = [IO.File]::ReadAllText($pcb).Replace('${KIPRJMOD}', $modelRoot)
+    $payload = $payload.Replace('Front_assembly_envelope.wrl','Display_envelope.wrl')
+    $render = @('pcb','render','--width','1900','--height','1700',
+                '--quality','high','--background','transparent','--use-board-stackup-colors')
+    try {
+        [IO.File]::WriteAllText($bare,$payload,[Text.UTF8Encoding]::new($false))
+        Plot ($render + @('--side','top','--rotate','-28,0,-24','--zoom','0.91',
+                         '-o',(Join-Path $dest 'render_3d_front_iso.png'),$bare))
+        Plot ($render + @('--side','bottom','--rotate','-30,0,24','--zoom','0.91',
+                         '-o',(Join-Path $dest 'render_3d_rear_iso.png'),$pcb))
+        Plot ($render + @('--side','top','--rotate','-31,0,-24','--zoom','0.91',
+                         '-o',(Join-Path $dest 'CoTerm-1_RevB_3D_PCB_Render.png'),$pcb))
+    } finally {
+        Remove-Item -LiteralPath $bare -ErrorAction SilentlyContinue
     }
 }
 Plot @('pcb','export','gerbers','--layers','F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts','-o',$cam,$pcb)
