@@ -9,8 +9,11 @@ const COLLECTION = process.env.FIRESTORE_COLLECTION || "coterm1_waitlist";
 const ADMIN_TOKEN = process.env.ADMIN_EXPORT_TOKEN || "";
 const GCP_PROJECT = process.env.GCP_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || "";
 const GCP_REGION = process.env.GCP_REGION || "us-central1";
-const VERTEX_MODEL = process.env.VERTEX_MODEL || "gemini-2.5-flash";
-const DAILY_DEMO_CAP = Number(process.env.DAILY_DEMO_CAP || 2000);
+const VERTEX_MODEL = process.env.VERTEX_MODEL || "gemini-3-flash-preview";
+const VERTEX_LOCATION = process.env.VERTEX_LOCATION || "global";
+const VERTEX_THINKING_LEVEL = process.env.VERTEX_THINKING_LEVEL || "LOW";
+const VERTEX_FALLBACK_MODEL = process.env.VERTEX_FALLBACK_MODEL || "gemini-2.5-flash";
+const DAILY_DEMO_CAP = Number(process.env.DAILY_DEMO_CAP || 1500);
 const ALLOWED_ORIGINS = (
   process.env.ALLOWED_ORIGINS ||
   "https://ghkjgod.github.io,http://localhost:8080,http://127.0.0.1:8080"
@@ -303,6 +306,51 @@ function deterministicFallback(question, context, privMode) {
   };
 }
 
+async function invokeVertexModel(token, model, location, thinkingConfig, systemPrompt, userPayload) {
+  const host = location === "global" ? "aiplatform.googleapis.com" : `${location}-aiplatform.googleapis.com`;
+  const endpoint = `https://${host}/v1/projects/${encodeURIComponent(
+    GCP_PROJECT
+  )}/locations/${encodeURIComponent(location)}/publishers/google/models/${encodeURIComponent(
+    model
+  )}:generateContent`;
+
+  const genConfig = {
+    temperature: 0.2,
+    maxOutputTokens: 512,
+    responseMimeType: "application/json"
+  };
+  if (thinkingConfig) genConfig.thinkingConfig = thinkingConfig;
+
+  const resp = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: "user", parts: [{ text: userPayload }] }],
+      generationConfig: genConfig
+    }),
+    signal: AbortSignal.timeout(14000)
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => "");
+    throw new Error(`vertex_${model}_${resp.status}:${errText.slice(0, 140)}`);
+  }
+  const body = await resp.json();
+  const parts = body?.candidates?.[0]?.content?.parts || [];
+  const rawText = parts
+    .filter((p) => !p.thought && typeof p.text === "string")
+    .map((p) => p.text)
+    .join("");
+  const parsed = JSON.parse(rawText);
+  const explanation = String(parsed.explanation || "").trim().slice(0, 360);
+  if (!explanation) throw new Error("EMPTY_EXPLANATION");
+  return { explanation, suggested_command: String(parsed.suggested_command || "").trim(), model };
+}
+
 async function callVertexDemo(question, context, privMode) {
   if (!GCP_PROJECT) throw new Error("NO_GCP_PROJECT");
   const today = new Date().toISOString().slice(0, 10);
@@ -316,12 +364,6 @@ async function callVertexDemo(question, context, privMode) {
   dailyDemoCount++;
 
   const token = await getMetadataAccessToken();
-  const endpoint = `https://${GCP_REGION}-aiplatform.googleapis.com/v1/projects/${encodeURIComponent(
-    GCP_PROJECT
-  )}/locations/${encodeURIComponent(GCP_REGION)}/publishers/google/models/${encodeURIComponent(
-    VERTEX_MODEL
-  )}:generateContent`;
-
   const systemPrompt = [
     "You are CoTerm-1's embedded pocket Linux sysadmin AI assistant inside a live web simulator for prod-web-01.",
     "Respond concisely in 1-2 short sentences (under 220 characters) matching the user's language (English or Chinese).",
@@ -337,37 +379,29 @@ async function callVertexDemo(question, context, privMode) {
     question: question.slice(0, 300)
   });
 
-  const resp = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ role: "user", parts: [{ text: userPayload }] }],
-      generationConfig: {
-        temperature: 0.2,
-        maxOutputTokens: 256,
-        responseMimeType: "application/json"
-      }
-    }),
-    signal: AbortSignal.timeout(12000)
-  });
+  const primaryThinking = VERTEX_MODEL.startsWith("gemini-3")
+    ? { thinkingLevel: VERTEX_THINKING_LEVEL }
+    : { thinkingBudget: 128 };
 
-  if (!resp.ok) {
-    const errText = await resp.text().catch(() => "");
-    throw new Error(`vertex_${resp.status}:${errText.slice(0, 120)}`);
+  let out;
+  try {
+    out = await invokeVertexModel(token, VERTEX_MODEL, VERTEX_LOCATION, primaryThinking, systemPrompt, userPayload);
+  } catch (primaryErr) {
+    if (!VERTEX_FALLBACK_MODEL || VERTEX_FALLBACK_MODEL === VERTEX_MODEL) throw primaryErr;
+    console.warn("Primary Vertex model fallback:", primaryErr && primaryErr.message ? primaryErr.message : primaryErr);
+    out = await invokeVertexModel(
+      token,
+      VERTEX_FALLBACK_MODEL,
+      GCP_REGION,
+      { thinkingBudget: 128 },
+      systemPrompt,
+      userPayload
+    );
   }
-  const body = await resp.json();
-  const rawText =
-    body?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-  const parsed = JSON.parse(rawText);
-  const explanation = String(parsed.explanation || "").trim().slice(0, 360);
-  let cmd = String(parsed.suggested_command || "").trim();
+
+  let cmd = out.suggested_command;
   if (privMode || !SANDBOX_COMMANDS.includes(cmd)) cmd = "";
-  if (!explanation) throw new Error("EMPTY_EXPLANATION");
-  return { explanation, suggested_command: cmd };
+  return { explanation: out.explanation, suggested_command: cmd, model: out.model };
 }
 
 async function handleDemoAi(req, res) {
@@ -405,7 +439,7 @@ async function handleDemoAi(req, res) {
     return sendJson(res, 200, {
       ok: true,
       mode: "vertex-ai",
-      model: VERTEX_MODEL,
+      model: out.model || VERTEX_MODEL,
       explanation: out.explanation,
       suggested_command: out.suggested_command
     });
