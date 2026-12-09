@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CoTerm-1 Live Interactive Demo — Tactile 2.0 480×320 Cyberdeck</title>
+  <meta name="description" content="Try CoTerm-1's Tactile 2.0 480x320 split-screen SSH + hardware [Y/N] AI approval UI directly in your browser." />
+  <style>
+    :root {
+      --bezel: #080c10;
+      --canvas: #101418;
+      --s1: #181c20;
+      --s2: #202428;
+      --sel: #283038;
+      --line: #303840;
+      --line-hi: #485058;
+      --ink: #e8ecf0;
+      --ink2: #a0a8b0;
+      --muted: #808890;
+      --ssh: #58e8a0;
+      --ssh-tint: #102018;
+      --ai: #40c8f0;
+      --ai-tint: #102028;
+      --orange: #f86828;
+      --orange-lip: #a04010;
+      --orange-bg: #281810;
+      --orange-edge: #603018;
+      --amber: #f8c040;
+      --ok: #20c878;
+      --err: #f04850;
+      --mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 0%, #152232 0%, #070a0e 58%);
+      color: var(--ink);
+      font-family: var(--sans);
+      min-height: 100vh;
+    }
+    a { color: var(--ai); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .page { max-width: 1060px; margin: 0 auto; padding: 18px 18px 42px; }
+    .topbar-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .brand { font-family: var(--mono); font-weight: 700; font-size: 1.05rem; letter-spacing: 0.06em; }
+    .brand span { color: var(--orange); }
+    .nav-links { display: flex; gap: 16px; align-items: center; font-size: 0.9rem; flex-wrap: wrap; }
+    .badge-live {
+      font-family: var(--mono); font-size: 0.75rem; padding: 3px 9px; border-radius: 999px;
+      background: rgba(64,200,240,0.12); border: 1px solid rgba(64,200,240,0.45); color: var(--ai);
+    }
+    .intro { text-align: center; margin-bottom: 16px; }
+    .intro h1 { font-size: clamp(1.35rem, 2.8vw, 1.95rem); margin: 0 0 6px; }
+    .intro p { margin: 0; color: var(--ink2); font-size: 0.94rem; }
+
+    /* Hardware Deck Shell */
+    .deck-wrap {
+      display: flex; align-items: center; justify-content: center; gap: 0;
+      margin: 0 auto; max-width: 960px;
+    }
+    .side-controls {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      padding: 14px 6px 14px 0;
+    }
+    .rj45-badge {
+      writing-mode: vertical-rl; transform: rotate(180deg);
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em;
+      color: var(--ssh); background: #101816; border: 1px solid #264838;
+      border-radius: 6px 0 0 6px; padding: 10px 4px;
+    }
+    .ptt-btn {
+      writing-mode: vertical-rl; transform: rotate(180deg);
+      font-family: var(--mono); font-weight: 700; font-size: 11px; letter-spacing: 0.08em;
+      color: var(--bezel); background: var(--orange);
+      border: 2px solid var(--orange-lip); border-right: none;
+      border-radius: 8px 0 0 8px; padding: 18px 6px; cursor: pointer;
+      user-select: none; box-shadow: -3px 0 14px rgba(248,104,40,0.32);
+      transition: transform 0.08s ease, filter 0.1s ease;
+    }
+    .ptt-btn:active, .ptt-btn.holding { transform: rotate(180deg) translateX(2px); filter: brightness(1.12); }
+
+    .chassis {
+      background: linear-gradient(160deg, #222830 0%, #13171d 60%, #0d1015 100%);
+      border: 1px solid #38424d; border-radius: 18px; padding: 14px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.08);
+      width: 100%; max-width: 890px;
+    }
+
+    /* Authentic 480x320 Logical Screen (scaled smoothly via aspect-ratio) */
+    .screen-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 480 / 320;
+      background: var(--bezel);
+      border: 2px solid #05070a;
+      border-radius: 8px;
+      overflow: hidden;
+      font-family: var(--sans);
+      user-select: none;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+    }
+
+    /* Top Bar (7.5% height = 24/320) */
+    .lcd-top {
+      position: absolute; left: 0; top: 0; width: 100%; height: 7.5%;
+      background: var(--bezel); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; padding: 0 1%; gap: 1%;
+      font-size: clamp(9px, 1.35vw, 13px); z-index: 10;
+    }
+    .lcd-btn-menu {
+      color: var(--ink); font-weight: 600; cursor: pointer; padding: 2px 6px;
+      border-radius: 4px; white-space: nowrap;
+    }
+    .lcd-btn-menu:hover { background: var(--s2); }
+    .lcd-pill {
+      font-family: var(--mono); font-size: clamp(8px, 1.15vw, 11px);
+      padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--bezel); color: var(--ink2); white-space: nowrap;
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 76%;
+    }
+    .lcd-mode {
+      flex: 1; max-width: 34%; cursor: pointer; font-weight: 600;
+      border-color: var(--ssh); background: var(--ssh-tint); color: var(--ssh);
+    }
+    .lcd-mode.ai { border-color: var(--ai); background: var(--ai-tint); color: var(--ai); }
+    .lcd-mode.ptt { border-color: var(--orange); background: var(--orange); color: var(--bezel); }
+    .lcd-ctx {
+      min-width: 11%; height: 100%; border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 6px;
+    }
+    .lcd-ctx .inner {
+      font-family: var(--mono); font-size: clamp(8px, 1.15vw, 11px); font-weight: 700;
+      padding: 1px 8px; border-radius: 999px; border: 1px solid var(--ai); color: var(--ai);
+      background: var(--bezel);
+    }
+    .lcd-ctx.auto .inner { background: var(--amber); border-color: var(--amber); color: var(--bezel); }
+    .lcd-ctx.priv .inner { border-color: var(--muted); color: var(--ink2); }
+    .lcd-top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--ink2); font-family: var(--mono); font-size: clamp(8px, 1.15vw, 11px); }
+
+    /* Main Split Body (92.5% height = 296/320) */
+    .lcd-body {
+      position: absolute; left: 0; top: 7.5%; width: 100%; height: 92.5%;
+      display: flex;
+    }
+
+    /* Left 65% Terminal Pane */
+    .pane-left {
+      width: 65%; height: 100%; background: var(--canvas);
+      display: flex; flex-direction: column; position: relative;
+      border-top: 2px solid var(--ssh); transition: width 0.15s ease;
+    }
+    .pane-left.unfocused { border-top-color: var(--line); }
+    .pane-left.wide { width: 100%; }
+    .pane-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.5% 2%; gap: 6px; font-size: clamp(9px, 1.35vw, 13px);
+    }
+    .hdr-tag {
+      font-family: var(--mono); font-size: clamp(8px, 1.1vw, 11px); font-weight: 700;
+      padding: 1px 7px; border-radius: 999px; background: var(--ssh); color: var(--bezel);
+    }
+    .pane-left.unfocused .hdr-tag { background: var(--canvas); color: var(--muted); border: 1px solid var(--line); }
+    .hdr-title { font-weight: 600; color: var(--ink); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hdr-status {
+      font-family: var(--mono); font-size: clamp(8px, 1.1vw, 11px);
+      padding: 1px 8px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--ok); background: var(--ssh-tint); color: var(--ok);
+    }
+    .term-well {
+      flex: 1; margin: 0 2% 1.5%; background: var(--bezel);
+      border: 1px solid var(--ssh); border-radius: 5px;
+      padding: 8px 10px; font-family: var(--mono);
+      font-size: clamp(9px, 1.28vw, 12.5px); line-height: 1.42;
+      color: var(--ink); overflow-y: auto; user-select: text;
+      display: flex; flex-direction: column; justify-content: flex-start;
+    }
+    .pane-left.unfocused .term-well { border-color: var(--line); }
+    .term-line { white-space: pre-wrap; word-break: break-all; }
+    .term-line.err { color: var(--err); }
+    .term-line.ok { color: var(--ssh); }
+    .term-line.warn { color: var(--amber); }
+    .term-line.muted { color: var(--ink2); }
+    .term-prompt-row { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+    .term-prompt { color: var(--ssh); white-space: nowrap; }
+    .term-input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--ink); font-family: var(--mono); font-size: inherit; padding: 0;
+    }
+    .pane-footer {
+      display: flex; align-items: center; gap: 10px; padding: 0 2% 1.6%;
+      font-size: clamp(8px, 1.12vw, 11px); color: var(--ink2); flex-wrap: nowrap; overflow: hidden;
+    }
+    .kcap {
+      display: inline-block; font-family: var(--mono); font-size: 0.92em; font-weight: 600;
+      padding: 0 5px; border-radius: 3px; background: var(--sel); color: var(--ink);
+      border-bottom: 2px solid var(--line-hi); margin-right: 3px;
+    }
+    .kcap.orange { background: var(--orange); color: var(--bezel); border-bottom-color: var(--orange-lip); }
+    .kcap.amber { background: var(--amber); color: var(--bezel); border-bottom-color: #a87c18; }
+    .kcap.ghost { background: var(--bezel); color: var(--ink2); border: 1px solid var(--line-hi); }
+
+    /* Right 35% AI Sidebar */
+    .pane-right {
+      width: 35%; height: 100%; background: var(--s1);
+      border-left: 1px solid var(--line); border-top: 2px solid var(--line);
+      display: flex; flex-direction: column; position: relative;
+    }
+    .pane-right.focused { border-top-color: var(--ai); }
+    .pane-right.recording { border-top-color: var(--orange); }
+    .pane-right.hidden { display: none; }
+    .ai-hdr-pill {
+      font-size: clamp(8.5px, 1.15vw, 11.5px); font-weight: 700;
+      padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line);
+      color: var(--muted); background: var(--s1); max-width: 78%;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .pane-right.focused .ai-hdr-pill { background: var(--ai); border-color: var(--ai); color: var(--bezel); }
+    .ai-hdr-pill.auto { background: var(--amber) !important; border-color: var(--amber) !important; color: var(--bezel) !important; }
+    .ai-status {
+      display: flex; align-items: center; gap: 6px; padding: 0 4% 2%;
+      font-size: clamp(8.5px, 1.15vw, 11px); color: var(--ink2);
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
+    .status-dot.busy { background: var(--amber); }
+    .status-dot.rec { background: var(--orange); }
+    .status-dot.stt { background: var(--ai); }
+    .ai-log {
+      flex: 1; padding: 0 4%; overflow-y: auto;
+      font-family: var(--mono); font-size: clamp(8.5px, 1.18vw, 11.5px); line-height: 1.4;
+      user-select: text;
+    }
+    .ai-turn-q {
+      border-left: 2px solid var(--ai); padding-left: 6px; margin: 6px 0 3px;
+      color: var(--ink);
+    }
+    .ai-turn-a { color: var(--ink2); margin-bottom: 8px; white-space: pre-wrap; }
+    .ai-turn-meta { font-size: 0.85em; color: var(--muted); }
+
+    /* Input Area / Live 21-Bar Voice Waveform */
+    .ai-input-wrap { padding: 2% 4%; display: flex; gap: 5px; height: 22%; align-items: stretch; }
+    .ai-textarea {
+      flex: 1; resize: none; background: var(--s2); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 5px; padding: 6px 7px;
+      font-family: var(--sans); font-size: clamp(9px, 1.25vw, 12px); outline: none;
+    }
+    .pane-right.focused .ai-textarea { border-color: var(--ai); }
+    .ai-send {
+      width: 22%; min-width: 32px; background: var(--orange); color: var(--bezel);
+      border: none; border-bottom: 2px solid var(--orange-lip); border-radius: 5px;
+      font-weight: 700; font-size: clamp(11px, 1.5vw, 15px); cursor: pointer;
+    }
+    .ai-send:disabled { opacity: 0.5; cursor: default; }
+
+    /* 21-Bar Waveform Recorder inside Input Slot */
+    .voice-box {
+      display: none; flex: 1; background: var(--orange-bg);
+      border: 2px solid var(--orange); border-radius: 6px;
+      padding: 4px 7px; flex-direction: column; justify-content: space-between;
+    }
+    .voice-box.active { display: flex; }
+    .voice-box.stt { background: var(--ai-tint); border-color: var(--ai); }
+    .voice-top {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--mono); font-size: clamp(8px, 1.1vw, 11px);
+    }
+    .voice-tag { color: var(--orange); font-weight: 700; display: flex; align-items: center; gap: 5px; }
+    .voice-box.stt .voice-tag { color: var(--ai); }
+    .voice-bars {
+      position: relative; flex: 1; display: flex; align-items: center; justify-content: space-between;
+      gap: 2px; padding: 2px 3px;
+    }
+    .voice-bars::before {
+      content: ""; position: absolute; left: 2px; right: 2px; top: 50%; height: 1px;
+      background: var(--orange-edge); z-index: 0;
+    }
+    .voice-box.stt .voice-bars::before { background: var(--line); }
+    .vbar {
+      position: relative; z-index: 1; flex: 1; border-radius: 99px;
+      background: var(--orange); height: 20%; transition: height 0.07s linear;
+    }
+
+    /* Authentic Orange [Y/N] Approval Card */
+    .approval-card {
+      display: none; position: absolute; left: 2.5%; right: 2.5%; top: 10%; bottom: 3%;
+      background: var(--orange-bg); border: 2px solid var(--orange); border-radius: 7px;
+      flex-direction: column; z-index: 8; overflow: hidden;
+    }
+    .approval-card.active { display: flex; }
+    .approval-ribbon {
+      background: var(--orange); color: var(--bezel); font-family: var(--mono);
+      font-weight: 700; font-size: clamp(8.5px, 1.15vw, 11px);
+      display: flex; justify-content: space-between; padding: 3px 7px;
+    }
+    .approval-target {
+      color: var(--orange); font-family: var(--mono); font-size: clamp(8.5px, 1.1vw, 11px);
+      padding: 5px 7px 3px;
+    }
+    .approval-well {
+      flex: 1; margin: 2px 6px 6px; background: var(--bezel);
+      border: 1px solid var(--orange-edge); border-radius: 4px;
+      padding: 7px; font-family: var(--mono); font-size: clamp(9px, 1.25vw, 12px);
+      color: var(--ink); word-break: break-all; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .approval-note { color: var(--ink2); font-family: var(--sans); font-size: clamp(8px, 1.05vw, 10.5px); }
+    .approval-actions { display: flex; gap: 5px; padding: 0 6px 7px; }
+    .btn-approve {
+      flex: 1.4; background: var(--orange); color: var(--bezel); border: 1px solid var(--orange-edge);
+      border-radius: 5px; padding: 5px 4px; font-weight: 700; font-size: clamp(8.5px, 1.15vw, 11.5px);
+      cursor: pointer; font-family: var(--mono);
+    }
+    .btn-approve.unarmed { background: var(--orange-bg); color: var(--muted); }
+    .btn-reject {
+      flex: 1; background: var(--bezel); color: var(--ink); border: 1px solid var(--line-hi);
+      border-radius: 5px; padding: 5px 4px; font-weight: 600; font-size: clamp(8.5px, 1.15vw, 11.5px);
+      cursor: pointer; font-family: var(--mono);
+    }
+
+    /* Quick Actions Overlay (Esc / ☰) */
+    .qa-overlay {
+      display: none; position: absolute; inset: 0; background: var(--canvas);
+      z-index: 20; padding: 2.5% 2.5%; flex-direction: column; gap: 2.2%;
+    }
+    .qa-overlay.active { display: flex; }
+    .qa-top { display: flex; justify-content: space-between; align-items: center; font-size: clamp(11px, 1.6vw, 15px); font-weight: 700; }
+    .qa-back {
+      background: var(--s1); border: 1px solid var(--line); color: var(--ink);
+      border-radius: 5px; padding: 3px 12px; cursor: pointer; font-size: clamp(9px, 1.2vw, 12px);
+    }
+    .qa-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2%; flex: 1; }
+    .qa-card {
+      background: var(--s1); border: 1px solid var(--line); border-radius: 6px;
+      padding: 5px 8px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+      text-align: left; color: var(--ink);
+    }
+    .qa-card:hover { border-color: var(--ai); background: var(--sel); }
+    .qa-card .qa-lbl { font-size: clamp(9px, 1.25vw, 12px); font-weight: 500; }
+    .qa-bottom { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5%; }
+    .qa-key {
+      background: var(--s1); border: 1px solid var(--line); border-radius: 6px;
+      padding: 5px 6px; cursor: pointer; color: var(--ink2); text-align: left;
+      font-size: clamp(8.5px, 1.15vw, 11px);
+    }
+    .qa-key.auto-on { border-color: var(--amber); color: var(--amber); }
+    .qa-key.disc { border-color: var(--orange); color: var(--orange); }
+
+    /* Tactile Key Bar below bezel */
+    .hw-keys {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px;
+    }
+    .hw-key {
+      background: #1b2028; color: var(--ink); border: 1px solid #353f4b;
+      border-bottom: 3px solid #0a0d12; border-radius: 6px;
+      padding: 6px 12px; font-family: var(--mono); font-size: 0.82rem; cursor: pointer;
+    }
+    .hw-key:hover { border-color: var(--ai); }
+    .hw-key.primary { background: var(--orange); color: var(--bezel); border-color: var(--orange-lip); font-weight: 700; }
+
+    /* Scenario Chips */
+    .scenarios {
+      max-width: 900px; margin: 18px auto 0; display: flex; flex-wrap: wrap;
+      gap: 10px; justify-content: center;
+    }
+    .chip {
+      background: var(--s1); border: 1px solid var(--line); color: var(--ink);
+      padding: 8px 14px; border-radius: 999px; font-size: 0.86rem; cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .chip:hover { border-color: var(--orange); transform: translateY(-1px); }
+    .footnote {
+      max-width: 880px; margin: 18px auto 0; text-align: center; color: var(--ink2);
+      font-size: 0.84rem;
+    }
+    @media (max-width: 700px) {
+      .side-controls { display: none; }
+      .chassis { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar-nav">
+      <div class="brand"><a href="./index.html" style="color:inherit;text-decoration:none">COTERM<span>-1</span></a> · LIVE SIMULATOR</div>
+      <div class="nav-links">
+        <span class="badge-live" id="engine-badge">Connecting GCP Vertex AI...</span>
+        <a href="./index.html">Overview</a>
+        <a href="./index.html#notify" style="color:var(--orange);font-weight:600">Join Waitlist</a>
+        <a href="https://github.com/ghkjgod/CoTerm-1" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+
+    <div class="intro">
+      <h1>Try CoTerm-1's Tactile 2.0 Interface Live in Your Browser</h1>
+      <p>Type Linux commands on the left, ask AI to fix the broken <code>nginx</code> on the right, press physical <strong>Y / Enter</strong> to approve, hold <strong>PTT / F1</strong> for the live waveform, or tap <strong>CTX ↔ AUTO</strong>.</p>
+    </div>
+
+    <div class="deck-wrap">
+      <div class="side-controls">
+        <div class="rj45-badge">RJ45 100M</div>
+        <button type="button" class="ptt-btn" id="side-ptt" title="Hold to speak (or hold F1)">HOLD PTT</button>
+      </div>
+
+      <div class="chassis">
+        <div class="screen-frame" id="screen">
+          <!-- 24px Top Status Bar -->
+          <div class="lcd-top">
+            <div class="lcd-btn-menu" id="btn-menu">☰ CoTerm-1</div>
+            <div class="lcd-pill">TF</div>
+            <div class="lcd-pill lcd-mode" id="pill-mode">INPUT / SSH</div>
+            <div class="lcd-ctx" id="pill-ctx" title="Click to toggle CTX / AUTO">
+              <span class="inner" id="pill-ctx-txt">CTX</span>
+            </div>
+            <div class="lcd-top-right">
+              <span>ETH</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <!-- Split Body -->
+          <div class="lcd-body">
+            <!-- Left 65% Terminal -->
+            <div class="pane-left" id="pane-left">
+              <div class="pane-hdr">
+                <span class="hdr-tag">SSH</span>
+                <span class="hdr-title">prod-web-01</span>
+                <span class="hdr-status" id="pill-online" title="Click to toggle 80x24 full screen">● ONLINE</span>
+              </div>
+              <div class="term-well" id="term-well">
+                <div id="term-lines"></div>
+                <div class="term-prompt-row">
+                  <span class="term-prompt">ops@prod-web-01:~$</span>
+                  <input class="term-input" id="term-input" autocomplete="off" spellcheck="false" aria-label="SSH terminal input" />
+                </div>
+              </div>
+              <div class="pane-footer">
+                <span><span class="kcap">F8</span>Full screen</span>
+                <span><span class="kcap">Tab</span>AI</span>
+                <span><span class="kcap">Esc</span>Actions</span>
+              </div>
+            </div>
+
+            <!-- Right 35% AI Sidebar -->
+            <div class="pane-right" id="pane-right">
+              <div class="pane-hdr">
+                <span class="ai-hdr-pill" id="ai-hdr-pill">AI Assistant</span>
+                <span style="color:var(--ai);cursor:pointer;font-weight:700" id="btn-ai-menu" title="Quick Actions">☰</span>
+              </div>
+              <div class="ai-status">
+                <span class="status-dot" id="ai-dot"></span>
+                <span id="ai-status-txt">Ready · Ask to triage nginx</span>
+              </div>
+              <div class="ai-log" id="ai-log"></div>
+
+              <div class="ai-input-wrap">
+                <textarea class="ai-textarea" id="ai-input" placeholder="Ask AI or type /auto, /ask, /private..."></textarea>
+                <button type="button" class="ai-send" id="ai-send">↵</button>
+                <div class="voice-box" id="voice-box">
+                  <div class="voice-top">
+                    <span class="voice-tag" id="voice-tag">● Recording...</span>
+                    <span id="voice-timer" style="color:var(--ink)">00:00</span>
+                  </div>
+                  <div class="voice-bars" id="voice-bars"></div>
+                </div>
+              </div>
+              <div class="pane-footer" id="ai-footer">
+                <span><span class="kcap">↵</span>Send</span>
+                <span><span class="kcap orange">F1</span>Hold PTT</span>
+              </div>
+
+              <!-- Authentic Orange [Y/N] Approval Card -->
+              <div class="approval-card" id="approval-card">
+                <div class="approval-ribbon">
+                  <span>APPROVE</span>
+                  <span>SSH</span>
+                </div>
+                <div class="approval-target">SSH / prod-web-01</div>
+                <div class="approval-well">
+                  <div id="approval-cmd">nginx -t</div>
+                  <div class="approval-note">Bound to active session &amp; idle prompt. Press physical Y / Enter to run.</div>
+                </div>
+                <div class="approval-actions">
+                  <button type="button" class="btn-approve" id="btn-approve">Y / ↵ Run</button>
+                  <button type="button" class="btn-reject" id="btn-reject">N Reject</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions Overlay -->
+          <div class="qa-overlay" id="qa-overlay">
+            <div class="qa-top">
+              <span>Quick actions (Single-key 1–9 / A / D)</span>
+              <button type="button" class="qa-back" id="qa-close">Esc Back</button>
+            </div>
+            <div class="qa-grid">
+              <button type="button" class="qa-card" data-qa="wide"><span class="kcap orange">1</span><span class="qa-lbl">80×24 Terminal</span></button>
+              <button type="button" class="qa-card" data-qa="reset"><span class="kcap orange">2</span><span class="qa-lbl">Reset Incident</span></button>
+              <button type="button" class="qa-card" data-qa="new"><span class="kcap orange">3</span><span class="qa-lbl">New AI Chat</span></button>
+              <button type="button" class="qa-card" data-qa="nginx"><span class="kcap orange">4</span><span class="qa-lbl">Check nginx</span></button>
+              <button type="button" class="qa-card" data-qa="disk"><span class="kcap orange">5</span><span class="qa-lbl">Disk &amp; RAM</span></button>
+              <button type="button" class="qa-card" data-qa="priv"><span class="kcap orange">6</span><span class="qa-lbl" id="qa-priv-lbl">Pause SSH Sharing</span></button>
+              <button type="button" class="qa-card" data-qa="ping"><span class="kcap orange">7</span><span class="qa-lbl">Local Net Ping</span></button>
+              <button type="button" class="qa-card" data-qa="ports"><span class="kcap orange">8</span><span class="qa-lbl">Open Sockets</span></button>
+              <button type="button" class="qa-card" data-qa="ptt"><span class="kcap orange">9</span><span class="qa-lbl">Voice PTT Demo</span></button>
+            </div>
+            <div class="qa-bottom">
+              <button type="button" class="qa-key" data-qa="ctrlc"><span class="kcap">Ctrl+C</span><br/>Interrupt</button>
+              <button type="button" class="qa-key" data-qa="tab"><span class="kcap">Tab</span><br/>Complete</button>
+              <button type="button" class="qa-key" data-qa="close"><span class="kcap">Esc</span><br/>Close</button>
+              <button type="button" class="qa-key" id="qa-auto-btn" data-qa="auto"><span class="kcap amber">A</span><br/><span id="qa-auto-lbl">Ask each time</span></button>
+              <button type="button" class="qa-key disc" data-qa="reset"><span class="kcap orange">D</span><br/>Reconnect</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactile Physical Key Bar -->
+        <div class="hw-keys">
+          <button type="button" class="hw-key" id="hw-tab">Tab · Switch Pane</button>
+          <button type="button" class="hw-key" id="hw-esc">Esc · Quick Actions</button>
+          <button type="button" class="hw-key primary" id="hw-y">Y / ↵ · Approve</button>
+          <button type="button" class="hw-key" id="hw-n">N · Reject</button>
+          <button type="button" class="hw-key primary" id="hw-ptt">Hold F1 · Voice PTT</button>
+          <button type="button" class="hw-key" id="hw-wide">F8 · 80×24 Full Screen</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scenarios">
+      <button type="button" class="chip" id="sc-1">1. Ask AI to diagnose nginx ([Y/N] Approval)</button>
+      <button type="button" class="chip" id="sc-2">2. Demo Hold-PTT 21-Bar Voice Waveform</button>
+      <button type="button" class="chip" id="sc-3">3. Switch CTX → AUTO &amp; check disk</button>
+      <button type="button" class="chip" id="sc-4">4. Try /private mode (Context Blocked)</button>
+    </div>
+
+    <p class="footnote">
+      Interactive browser simulator mirroring CoTerm-1's real ESP32-S3 LVGL 9.3 Tactile 2.0 firmware UX.
+      AI triage queries run in a sandboxed GCP Cloud Run + Vertex AI container (zero real servers touched; rate-limited to 25 queries/hour).
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      // Same-origin /api/* on GCP Firebase Hosting; set COTERM_API_BASE for GitHub Pages once Cloud Run is deployed.
+      var COTERM_API_BASE = "";
+      var host = window.location.hostname || "";
+      var apiBase = COTERM_API_BASE || (/\.(web\.app|firebaseapp\.com|a\.run\.app)$/.test(host) ? "" : "");
+
+      var state = {
+        focus: "ai", // "ssh" | "ai"
+        wide: false,
+        autoMode: false,
+        privMode: false,
+        busy: false,
+        nginxFixed: false,
+        pendingCmd: "",
+        recording: false,
+        recognizing: false,
+        qaOpen: false,
+        termHistory: [],
+        recTimer: null,
+        recStarted: 0,
+        wavePhase: 0
+      };
+
+      var els = {
+        paneLeft: document.getElementById("pane-left"),
+        paneRight: document.getElementById("pane-right"),
+        termWell: document.getElementById("term-well"),
+        termLines: document.getElementById("term-lines"),
+        termInput: document.getElementById("term-input"),
+        aiLog: document.getElementById("ai-log"),
+        aiInput: document.getElementById("ai-input"),
+        aiSend: document.getElementById("ai-send"),
+        aiDot: document.getElementById("ai-dot"),
+        aiStatus: document.getElementById("ai-status-txt"),
+        aiHdrPill: document.getElementById("ai-hdr-pill"),
+        pillMode: document.getElementById("pill-mode"),
+        pillCtx: document.getElementById("pill-ctx"),
+        pillCtxTxt: document.getElementById("pill-ctx-txt"),
+        pillOnline: document.getElementById("pill-online"),
+        voiceBox: document.getElementById("voice-box"),
+        voiceTag: document.getElementById("voice-tag"),
+        voiceTimer: document.getElementById("voice-timer"),
+        voiceBars: document.getElementById("voice-bars"),
+        approvalCard: document.getElementById("approval-card"),
+        approvalCmd: document.getElementById("approval-cmd"),
+        btnApprove: document.getElementById("btn-approve"),
+        btnReject: document.getElementById("btn-reject"),
+        qaOverlay: document.getElementById("qa-overlay"),
+        qaAutoBtn: document.getElementById("qa-auto-btn"),
+        qaAutoLbl: document.getElementById("qa-auto-lbl"),
+        qaPrivLbl: document.getElementById("qa-priv-lbl"),
+        sidePtt: document.getElementById("side-ptt"),
+        engineBadge: document.getElementById("engine-badge")
+      };
+
+      // Build 21 waveform bars matching firmware VOICE_BARS = 21
+      var bars = [];
+      for (var i = 0; i < 21; i++) {
+        var b = document.createElement("div");
+        b.className = "vbar";
+        els.voiceBars.appendChild(b);
+        bars.push(b);
+      }
+
+      function addTerm(text, cls) {
+        var lines = String(text).split("\n");
+        lines.forEach(function (ln) {
+          var div = document.createElement("div");
+          div.className = "term-line" + (cls ? " " + cls : "");
+          div.textContent = ln;
+          els.termLines.appendChild(div);
+          state.termHistory.push(ln);
+          if (state.termHistory.length > 60) state.termHistory.shift();
+        });
+        els.termWell.scrollTop = els.termWell.scrollHeight;
+      }
+
+      function seedIncident() {
+        els.termLines.innerHTML = "";
+        state.termHistory = [];
+        state.nginxFixed = false;
+        state.pendingCmd = "";
+        addTerm("SSH-2.0-OpenSSH_9.6p1 · Ed25519 verified (SHA256:k9f2...8a1c)", "muted");
+        addTerm("ops@prod-web-01:~$ systemctl status nginx --no-pager", "ok");
+        addTerm("× nginx.service - A high performance web server", "err");
+        addTerm("   Active: failed (Result: exit-code) since 2m ago", "err");
+        addTerm("   nginx: [emerg] unexpected \";\" in /etc/nginx/sites-enabled/default:18", "warn");
+        addTerm("   502 Bad Gateway reported on https://edge-01:443", "err");
+        renderUI();
+      }
+
+      function runSandboxCommand(rawCmd) {
+        var cmd = rawCmd.trim();
+        if (!cmd) return "";
+        addTerm("ops@prod-web-01:~$ " + cmd, "ok");
+        var out = "";
+        if (cmd === "clear") {
+          els.termLines.innerHTML = "";
+          state.termHistory = [];
+          return "";
+        } else if (cmd === "help") {
+          out = "Try: systemctl status nginx | nginx -t | sudo systemctl restart nginx | df -h | free -m | ss -tlnp | ping -c 3 10.0.4.1 | uptime | clear";
+          addTerm(out, "muted");
+        } else if (cmd === "nginx -t") {
+          out = "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful";
+          addTerm(out, "ok");
+        } else if (cmd === "sudo systemctl restart nginx" || cmd === "systemctl restart nginx") {
+          state.nginxFixed = true;
+          out = "Restarting nginx.service...\n● nginx.service - active (running) · PID 2481 · 0 errors";
+          addTerm(out, "ok");
+        } else if (cmd.indexOf("systemctl status nginx") === 0) {
+          if (state.nginxFixed) {
+            out = "● nginx.service - A high performance web server\n   Active: active (running) since 4s ago (0 errors)";
+            addTerm(out, "ok");
+          } else {
+            out = "× nginx.service - failed (exit-code)\n   nginx: [emerg] unexpected \";\" in /etc/nginx/sites-enabled/default:18";
+            addTerm(out, "err");
+          }
+        } else if (cmd.indexOf("journalctl") === 0) {
+          out = state.nginxFixed
+            ? "Dec 09 08:55 prod-web-01 systemd[1]: Started nginx.service."
+            : "Dec 09 08:52 prod-web-01 nginx[1942]: [emerg] unexpected \";\" in default:18\nDec 09 08:52 prod-web-01 systemd[1]: nginx.service: Control process exited, status=1";
+          addTerm(out, state.nginxFixed ? "ok" : "warn");
+        } else if (cmd === "df -h") {
+          out = "Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p2   80G   31G   45G  41% /\n/dev/nvme0n1p3   20G  4.1G   15G  22% /var/log";
+          addTerm(out, "");
+        } else if (cmd === "free -m") {
+          out = "              total   used   free  available\nMem:           7932   2148   4120       5410\nSwap:          2048      0   2048";
+          addTerm(out, "");
+        } else if (cmd === "ss -tlnp") {
+          out = "LISTEN 0 511 0.0.0.0:22  sshd\n" + (state.nginxFixed ? "LISTEN 0 511 0.0.0.0:80  nginx\nLISTEN 0 511 0.0.0.0:443 nginx" : "(port 80/443 not listening — nginx down)");
+          addTerm(out, state.nginxFixed ? "ok" : "warn");
+        } else if (cmd.indexOf("ping") === 0) {
+          out = "PING 10.0.4.1 (eth0 DM9051NP 100Mbps): 56 data bytes\n64 bytes from 10.0.4.1: icmp_seq=1 ttl=64 time=0.72 ms\n64 bytes from 10.0.4.1: icmp_seq=2 ttl=64 time=0.68 ms\n3 packets transmitted, 3 received, 0% packet loss";
+          addTerm(out, "ok");
+        } else if (cmd === "uptime") {
+          out = " 08:55:12 up 42 days,  6:19,  1 user,  load average: 0.14, 0.19, 0.21";
+          addTerm(out, "");
+        } else if (cmd.indexOf("dmesg") === 0) {
+          out = "[12841.02] eth0: Link is Up - 100Mbps/Full\n[12842.10] TCP: eth0: carrier active";
+          addTerm(out, "muted");
+        } else if (cmd.indexOf("cat ") === 0) {
+          out = "16: location /api/ {\n17:   proxy_pass http://127.0.0.1:8080;\n18:   proxy_set_header Host $host;\n19: }";
+          addTerm(out, "");
+        } else {
+          out = "bash: " + cmd.split(" ")[0] + ": demo sandbox command (type 'help' for supported commands)";
+          addTerm(out, "muted");
+        }
+        return out;
+      }
+
+      function appendAiTurn(q, a, meta) {
+        var qEl = document.createElement("div");
+        qEl.className = "ai-turn-q";
+        qEl.textContent = "› " + q;
+        var aEl = document.createElement("div");
+        aEl.className = "ai-turn-a";
+        aEl.textContent = a;
+        if (meta) {
+          var m = document.createElement("div");
+          m.className = "ai-turn-meta";
+          m.textContent = meta;
+          aEl.appendChild(m);
+        }
+        els.aiLog.appendChild(qEl);
+        els.aiLog.appendChild(aEl);
+        els.aiLog.scrollTop = els.aiLog.scrollHeight;
+      }
+
+      function setStatus(txt, dotCls) {
+        els.aiStatus.textContent = txt;
+        els.aiDot.className = "status-dot" + (dotCls ? " " + dotCls : "");
+      }
+
+      function renderUI() {
+        var isAi = state.focus === "ai";
+        els.paneLeft.classList.toggle("unfocused", isAi && !state.wide);
+        els.paneLeft.classList.toggle("wide", state.wide);
+        els.paneRight.classList.toggle("focused", isAi);
+        els.paneRight.classList.toggle("recording", state.recording);
+        els.paneRight.classList.toggle("hidden", state.wide);
+
+        els.pillMode.className = "lcd-pill lcd-mode" + (state.recording ? " ptt" : isAi && !state.wide ? " ai" : "");
+        els.pillMode.textContent = state.wide ? "SSH 80x24" : state.recording ? "PTT / HOLDING" : isAi ? "AI / EN" : "INPUT / SSH";
+
+        els.pillCtx.className = "lcd-ctx" + (state.privMode ? " priv" : state.autoMode ? " auto" : "");
+        els.pillCtxTxt.textContent = state.privMode ? "PRIV" : state.autoMode ? "AUTO" : "CTX";
+
+        els.aiHdrPill.classList.toggle("auto", state.autoMode && !state.privMode);
+        els.aiHdrPill.textContent = state.autoMode && !state.privMode ? "AI Auto / prod-web-01" : "AI Assistant";
+
+        var showVoice = state.recording || state.recognizing;
+        els.voiceBox.classList.toggle("active", showVoice);
+        els.voiceBox.classList.toggle("stt", state.recognizing);
+        els.aiInput.style.display = showVoice ? "none" : "block";
+        els.aiSend.style.display = showVoice || state.busy ? "none" : "block";
+
+        var showCard = Boolean(state.pendingCmd);
+        els.approvalCard.classList.toggle("active", showCard);
+        if (showCard) {
+          els.approvalCmd.textContent = state.pendingCmd;
+          els.btnApprove.classList.toggle("unarmed", !isAi);
+          els.btnApprove.textContent = isAi ? "Y / ↵ Run" : "Click to Arm";
+        }
+
+        els.qaOverlay.classList.toggle("active", state.qaOpen);
+        els.qaAutoBtn.classList.toggle("auto-on", state.autoMode && !state.privMode);
+        els.qaAutoLbl.textContent = state.autoMode && !state.privMode ? "AI Auto" : "Ask each time";
+        els.qaPrivLbl.textContent = state.privMode ? "Share SSH Context" : "Pause SSH Sharing";
+      }
+
+      function toggleAuto(forceVal) {
+        if (state.privMode) {
+          setStatus("SSH context off (/context first)", "");
+          return;
+        }
+        state.autoMode = typeof forceVal === "boolean" ? forceVal : !state.autoMode;
+        setStatus(state.autoMode ? "Auto: any command (session)" : "Ask each time", "");
+        renderUI();
+      }
+
+      function approvePending() {
+        if (!state.pendingCmd) return;
+        if (state.focus !== "ai") {
+          state.focus = "ai";
+          renderUI();
+          return;
+        }
+        var cmd = state.pendingCmd;
+        state.pendingCmd = "";
+        renderUI();
+        runSandboxCommand(cmd);
+        setStatus("Executed · Verified", "");
+        if (cmd === "nginx -t") {
+          appendAiTurn("Approved: " + cmd, "Config syntax passed. Want to restart nginx now?", "Hardware [Y] confirmed");
+          state.pendingCmd = "sudo systemctl restart nginx";
+          setStatus("Review command", "busy");
+          renderUI();
+        } else if (cmd.indexOf("restart nginx") >= 0) {
+          appendAiTurn("Approved: " + cmd, "nginx.service is active (running) again and serving :80/:443 with 0 errors.", "Task complete");
+        }
+      }
+
+      function rejectPending() {
+        if (!state.pendingCmd) return;
+        var cmd = state.pendingCmd;
+        state.pendingCmd = "";
+        setStatus("Rejected", "");
+        appendAiTurn("Rejected", "Did not run: " + cmd, "Hardware [N/Esc]");
+        renderUI();
+      }
+
+      async function askAI(question) {
+        var q = (question || "").trim();
+        if (!q || state.busy) return;
+        state.focus = "ai";
+        state.wide = false;
+        els.aiInput.value = "";
+
+        // Handle local slash commands exactly like firmware
+        if (q === "/auto") { toggleAuto(true); return; }
+        if (q === "/ask") { toggleAuto(false); return; }
+        if (q === "/private") { state.privMode = true; state.autoMode = false; setStatus("SSH context off (/private)", ""); renderUI(); return; }
+        if (q === "/context") { state.privMode = false; setStatus("Ready (CTX sharing on)", ""); renderUI(); return; }
+        if (q === "/new") { els.aiLog.innerHTML = ""; state.pendingCmd = ""; setStatus("New chat", ""); renderUI(); return; }
+
+        state.busy = true;
+        setStatus("Thinking...", "busy");
+        renderUI();
+
+        var ctx = state.termHistory.slice(-24).join("\n");
+        var reply = null;
+        try {
+          var endpoint = apiBase ? apiBase.replace(/\/$/, "") + "/api/demo-ai" : "/api/demo-ai";
+          var resp = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: q, context: ctx, private_mode: state.privMode })
+          });
+          if (resp.ok) reply = await resp.json();
+        } catch (e) { /* fall back seamlessly */ }
+
+        if (!reply || !reply.ok) {
+          // Local deterministic fallback when running purely static without Cloud Run bound
+          reply = localFallback(q, ctx, state.privMode);
+        }
+
+        state.busy = false;
+        var meta = reply.mode === "vertex-ai" ? "via GCP Vertex AI (" + (reply.model || "gemini-2.5-flash") + ")" : "via Local Demo Sandbox";
+        appendAiTurn(q, reply.explanation, meta);
+
+        if (reply.suggested_command && !state.privMode) {
+          if (state.autoMode) {
+            setStatus("Auto executing...", "busy");
+            renderUI();
+            runSandboxCommand(reply.suggested_command);
+            setStatus("1/4 Task complete (AUTO)", "");
+          } else {
+            state.pendingCmd = reply.suggested_command;
+            setStatus("Review command [Y/N]", "busy");
+          }
+        } else {
+          setStatus(state.privMode ? "Private mode · No command" : "Ready", "");
+        }
+        renderUI();
+      }
+
+      function localFallback(q, ctx, priv) {
+        var low = (q + " " + (priv ? "" : ctx)).toLowerCase();
+        if (priv) return { ok: true, mode: "local", explanation: "Private mode (/private) is active — terminal context is hidden and command execution is disabled.", suggested_command: "" };
+        if (/nginx|502|syntax|fail|挂|错|修/.test(low)) {
+          if (/syntax is ok/.test(ctx.toLowerCase())) return { ok: true, mode: "local", explanation: "Nginx syntax check passed. Restart nginx.service to restore traffic.", suggested_command: "sudo systemctl restart nginx" };
+          return { ok: true, mode: "local", explanation: "nginx.service exited on a config syntax error (line 18). Run nginx -t first to verify the config.", suggested_command: "nginx -t" };
+        }
+        if (/disk|df|磁盘/.test(low)) return { ok: true, mode: "local", explanation: "Checking mounted filesystem usage on prod-web-01.", suggested_command: "df -h" };
+        if (/mem|ram|内存/.test(low)) return { ok: true, mode: "local", explanation: "Checking RAM and swap headroom.", suggested_command: "free -m" };
+        if (/ping|eth|net|网络/.test(low)) return { ok: true, mode: "local", explanation: "Testing 100Mbps wired RJ45 link to the rack gateway.", suggested_command: "ping -c 3 10.0.4.1" };
+        return { ok: true, mode: "local", explanation: "Checking current nginx service status on prod-web-01.", suggested_command: "systemctl status nginx" };
+      }
+
+      // 21-Bar Live Voice Waveform Simulation
+      function animateWave() {
+        state.wavePhase++;
+        var elapsed = Math.floor((Date.now() - state.recStarted) / 1000);
+        els.voiceTimer.textContent = "00:" + String(elapsed).padStart(2, "0");
+        var taper = [34,42,50,58,67,75,82,88,94,98,100,98,94,88,82,75,67,58,50,42,34];
+        for (var i = 0; i < 21; i++) {
+          var h;
+          if (state.recognizing) {
+            var pulse = [20,34,62,86,70,42,26,18];
+            h = pulse[(i + 8 - (state.wavePhase & 7)) & 7];
+            bars[i].style.height = h + "%";
+            bars[i].style.background = h >= 50 ? "var(--ai)" : "var(--line-hi)";
+          } else {
+            var jitter = 45 + Math.floor(Math.abs(Math.sin((state.wavePhase * 0.45) + i * 0.65)) * 55);
+            h = Math.max(14, Math.min(96, Math.floor((taper[i] * jitter) / 100)));
+            bars[i].style.height = h + "%";
+            bars[i].style.background = h >= 76 ? "var(--amber)" : h >= 36 ? "var(--orange)" : "var(--orange-lip)";
+          }
+        }
+      }
+
+      function startVoice() {
+        if (state.recording || state.recognizing || state.busy || state.pendingCmd) return;
+        state.focus = "ai";
+        state.wide = false;
+        state.qaOpen = false;
+        state.recording = true;
+        state.recStarted = Date.now();
+        els.sidePtt.classList.add("holding");
+        els.voiceTag.textContent = "● Recording...";
+        setStatus("Recording... hold to speak", "rec");
+        renderUI();
+        animateWave();
+        state.recTimer = setInterval(animateWave, 65);
+      }
+
+      function stopVoice(sampleTranscript) {
+        if (!state.recording) return;
+        state.recording = false;
+        state.recognizing = true;
+        els.sidePtt.classList.remove("holding");
+        els.voiceTag.textContent = "● Recognizing...";
+        setStatus("Recognizing audio...", "stt");
+        renderUI();
+        setTimeout(function () {
+          clearInterval(state.recTimer);
+          state.recTimer = null;
+          state.recognizing = false;
+          renderUI();
+          askAI(sampleTranscript || (state.nginxFixed ? "Check disk space and listening ports" : "Why did nginx fail on prod-web-01?"));
+        }, 850);
+      }
+
+      // Wire events
+      els.paneLeft.addEventListener("click", function () { state.focus = "ssh"; renderUI(); els.termInput.focus(); });
+      els.paneRight.addEventListener("click", function () { state.focus = "ai"; renderUI(); if (!state.pendingCmd && !state.recording) els.aiInput.focus(); });
+      els.pillOnline.addEventListener("click", function (e) { e.stopPropagation(); state.wide = !state.wide; renderUI(); });
+      els.pillMode.addEventListener("click", function (e) { e.stopPropagation(); if (state.wide) state.wide = false; else state.focus = state.focus === "ai" ? "ssh" : "ai"; renderUI(); });
+      els.pillCtx.addEventListener("click", function (e) { e.stopPropagation(); toggleAuto(); });
+      document.getElementById("btn-menu").addEventListener("click", function (e) { e.stopPropagation(); state.qaOpen = !state.qaOpen; renderUI(); });
+      document.getElementById("btn-ai-menu").addEventListener("click", function (e) { e.stopPropagation(); state.qaOpen = !state.qaOpen; renderUI(); });
+      document.getElementById("qa-close").addEventListener("click", function () { state.qaOpen = false; renderUI(); });
+
+      els.btnApprove.addEventListener("click", function (e) { e.stopPropagation(); approvePending(); });
+      els.btnReject.addEventListener("click", function (e) { e.stopPropagation(); rejectPending(); });
+
+      els.aiSend.addEventListener("click", function () { askAI(els.aiInput.value); });
+      els.aiInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); askAI(els.aiInput.value); }
+      });
+      els.termInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); var c = els.termInput.value; els.termInput.value = ""; runSandboxCommand(c); }
+      });
+
+      // PTT hold mouse/touch
+      ["mousedown", "touchstart"].forEach(function (ev) {
+        els.sidePtt.addEventListener(ev, function (e) { e.preventDefault(); startVoice(); });
+        document.getElementById("hw-ptt").addEventListener(ev, function (e) { e.preventDefault(); startVoice(); });
+      });
+      ["mouseup", "mouseleave", "touchend"].forEach(function (ev) {
+        els.sidePtt.addEventListener(ev, function () { if (state.recording) stopVoice(); });
+        document.getElementById("hw-ptt").addEventListener(ev, function () { if (state.recording) stopVoice(); });
+      });
+
+      // Hardware key buttons
+      document.getElementById("hw-tab").addEventListener("click", function () { state.wide = false; state.focus = state.focus === "ai" ? "ssh" : "ai"; renderUI(); });
+      document.getElementById("hw-esc").addEventListener("click", function () {
+        if (state.pendingCmd) rejectPending();
+        else { state.qaOpen = !state.qaOpen; renderUI(); }
+      });
+      document.getElementById("hw-y").addEventListener("click", approvePending);
+      document.getElementById("hw-n").addEventListener("click", rejectPending);
+      document.getElementById("hw-wide").addEventListener("click", function () { state.wide = !state.wide; renderUI(); });
+
+      // Quick actions grid clicks
+      els.qaOverlay.querySelectorAll("[data-qa]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var act = btn.getAttribute("data-qa");
+          state.qaOpen = false;
+          if (act === "wide") state.wide = !state.wide;
+          else if (act === "reset") seedIncident();
+          else if (act === "new") { els.aiLog.innerHTML = ""; state.pendingCmd = ""; }
+          else if (act === "nginx") askAI("Check nginx status and fix the outage");
+          else if (act === "disk") askAI("Check disk and memory usage");
+          else if (act === "priv") { state.privMode = !state.privMode; if (state.privMode) state.autoMode = false; setStatus(state.privMode ? "SSH context off (/private)" : "Context sharing restored", ""); }
+          else if (act === "ping") runSandboxCommand("ping -c 3 10.0.4.1");
+          else if (act === "ports") runSandboxCommand("ss -tlnp");
+          else if (act === "ptt") { startVoice(); setTimeout(function () { stopVoice("Why did nginx fail?"); }, 1100); }
+          else if (act === "auto") toggleAuto();
+          else if (act === "ctrlc") addTerm("^C", "warn");
+          renderUI();
+        });
+      });
+
+      // Physical keyboard shortcuts matching firmware
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "F1") { e.preventDefault(); if (!e.repeat) startVoice(); return; }
+        if (e.key === "F8") { e.preventDefault(); state.wide = !state.wide; renderUI(); return; }
+        if (state.qaOpen) {
+          if (e.key === "Escape") { state.qaOpen = false; renderUI(); return; }
+          if (e.key === "a" || e.key === "A") { state.qaOpen = false; toggleAuto(); return; }
+          if (e.key === "d" || e.key === "D") { state.qaOpen = false; seedIncident(); return; }
+          var map = { "1":"wide","2":"reset","3":"new","4":"nginx","5":"disk","6":"priv","7":"ping","8":"ports","9":"ptt" };
+          if (map[e.key]) {
+            e.preventDefault();
+            var b = els.qaOverlay.querySelector('[data-qa="' + map[e.key] + '"]');
+            if (b) b.click();
+          }
+          return;
+        }
+        if (state.pendingCmd && state.focus === "ai") {
+          if (e.key === "y" || e.key === "Y" || e.key === "Enter") { e.preventDefault(); approvePending(); return; }
+          if (e.key === "n" || e.key === "N" || e.key === "Escape") { e.preventDefault(); rejectPending(); return; }
+        }
+        if (e.key === "Tab") { e.preventDefault(); state.wide = false; state.focus = state.focus === "ai" ? "ssh" : "ai"; renderUI(); return; }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          if (state.wide) { state.wide = false; renderUI(); }
+          else { state.qaOpen = true; renderUI(); }
+        }
+      });
+      window.addEventListener("keyup", function (e) {
+        if (e.key === "F1" && state.recording) { e.preventDefault(); stopVoice(); }
+      });
+
+      // Scenario chips
+      document.getElementById("sc-1").addEventListener("click", function () {
+        state.privMode = false; state.autoMode = false; seedIncident();
+        askAI("Why did nginx fail on prod-web-01? Help me fix it.");
+      });
+      document.getElementById("sc-2").addEventListener("click", function () {
+        startVoice();
+        setTimeout(function () { stopVoice("Check nginx status and fix the 502 error"); }, 1350);
+      });
+      document.getElementById("sc-3").addEventListener("click", function () {
+        state.privMode = false; toggleAuto(true);
+        askAI("Check disk utilization on prod-web-01");
+      });
+      document.getElementById("sc-4").addEventListener("click", function () {
+        askAI("/private");
+        setTimeout(function () { askAI("Inspect my terminal output"); }, 250);
+      });
+
+      // Probe Cloud Run health endpoint to show live GCP Vertex AI badge
+      (function checkHealth() {
+        var url = apiBase ? apiBase.replace(/\/$/, "") + "/api/health" : "/api/health";
+        fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+          if (d && d.ok && d.demo_ai_enabled) {
+            els.engineBadge.textContent = "Live GCP Vertex AI · " + (d.model || "gemini-2.5-flash");
+          } else {
+            els.engineBadge.textContent = "Interactive Sandbox Mode";
+          }
+        }).catch(function () {
+          els.engineBadge.textContent = "Interactive Sandbox Mode";
+        });
+      })();
+
+      seedIncident();
+      renderUI();
+    })();
+  </script>
+</body>
+</html>
