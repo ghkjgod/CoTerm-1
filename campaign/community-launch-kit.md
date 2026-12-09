@@ -17,7 +17,7 @@ I wanted something that cold-boots in ~2 seconds straight into SSH without carry
 
 **What it actually runs today:**
 - **Native SSH (`libssh2`)** on ESP32-S3 (16 MB Flash / 8 MB Octal PSRAM) with **Ed25519 + RSA keys**, SHA256 host fingerprint pinning, and an instant toggle between a **36×13 split screen** (SSH + AI side pane) and an **80×24 full-screen TUI** (`vim`, `htop`, 256-color, mouse reporting).
-- **Hardware-Key `[Y/N]` Safety Gate**: The right pane reads the last 30 terminal lines (with a `/private` kill switch) and can propose diagnostic commands via OpenAI / OpenRouter / Groq / any OpenAI-compatible HTTPS API (100% BYOK, zero subscription). Nothing executes unless you press the physical **`Y` / `Enter`** key.
+- **Hardware-Key `[Y/N]` Safety Gate**: The right pane reads the last 30 terminal lines (with a `/private` kill switch) and can propose diagnostic commands via any OpenAI-compatible HTTPS API (OpenAI / OpenRouter / Groq / custom) or zero-cost private-LAN Ollama / vLLM (100% BYOK, zero bundled keys, zero subscription). Nothing executes unless you press the physical **`Y` / `Enter`** key.
 - **Modular BYO Hardware (Rev A)**: 4.0" 480×320 IPS, 55-key SSH-first QWERTY matrix (`TCA8418`) with real `Esc`, `Tab`, `Ctrl`, `Fn`, `Space`, `Backspace`, and arrows, side PTT mic key, **removable 18650 bay** (runs straight off USB-C with no battery too), and a **52-pin Mini-PCIe 4G LTE + Nano-SIM bay**.
 
 I'd love brutally honest feedback from r/cyberDeck on two things before I finalize DVT tooling:
@@ -38,7 +38,7 @@ I'd love brutally honest feedback from r/cyberDeck on two things before I finali
 Tired of trying to hit `Ctrl+C` or read `journalctl` on a phone keyboard whenever something breaks in my homelab, so I built **CoTerm-1** — a pocket ESP32-S3 terminal designed around privacy and zero subscriptions.
 
 A few things I specifically built for self-hosters:
-- **100% BYOK, Zero Cloud Lock-in**: Bring your own OpenAI, OpenRouter, Groq, or custom HTTPS OpenAI-compatible endpoint (via TF card or internal Flash). No vendor account, no monthly fee, and you can use it purely as an offline-configured SSH client with AI disabled.
+- **100% BYOK & Model-Agnostic, Zero Cloud Lock-in**: Ships with zero bundled keys or model commitments. Bring your own OpenAI, OpenRouter (paid or free models), Groq, custom HTTPS OpenAI-compatible endpoint, or zero-cost private-LAN Ollama / vLLM / llama.cpp (via TF card or internal Flash). Both LLM and STT voice models are user-configurable, or use it purely as an offline-configured SSH client with AI disabled.
 - **Local Credential Isolation**: SSH private keys (Ed25519 / RSA) and API keys stay strictly on local storage and are never exposed to the LLM or file tools. `/private` instantly cuts terminal context sharing.
 - **Physical `[Y/N]` Approval**: AI proposals show up in an orange approval card bound to the exact SSH session and idle prompt — you have to press physical `Y` / `Enter` on the keyboard to run anything.
 - **Repairable Hardware**: Removable 18650 cell (not glued in; also runs purely on USB-C) + Mini-PCIe 4G + Nano-SIM slot for out-of-band troubleshooting when home fiber/Wi-Fi is down.
@@ -96,7 +96,7 @@ I've been following your coverage of [specific recent video/article on homelab /
 
 It's a pocket-sized, **open-source ESP32-S3 SSH terminal** we're preparing to launch on Crowd Supply:
 - **Real native SSH (`libssh2`)** with Ed25519/RSA keys and an instant **80×24 full-screen TUI mode** (`vim`, `htop`, 256-color)
-- **Side-by-side BYOK AI Assistant** (OpenAI, OpenRouter, Groq, or custom HTTPS endpoint — zero monthly fee) with a **physical `[Y/N]` key safety gate** so the AI can never run a shell command without a real keypress
+- **Side-by-side BYOK AI Assistant** (100% model-agnostic: OpenAI, OpenRouter, Groq, custom HTTPS endpoint, or zero-cost private-LAN Ollama/vLLM — zero bundled keys, zero monthly fee) with a **physical `[Y/N]` key safety gate** so the AI can never run a shell command without a real keypress
 - **Modular hardware**: 4.0" IPS, 55-key SSH keyboard (`Esc`/`Tab`/`Ctrl`/arrows), side PTT voice button, removable **18650 battery bay** (also runs purely off USB-C), and a **52-pin Mini-PCIe 4G LTE + Nano-SIM bay**
 
 Everything — firmware, desktop SDL2 simulator, and KiCad 10 schematics/PCB — is open source here: https://github.com/ghkjgod/CoTerm-1

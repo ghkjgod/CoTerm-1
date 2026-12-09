@@ -20,7 +20,7 @@ At the same time, modern LLMs are genuinely useful for triaging logs and craftin
 
 - **Native SSH + Real TUI**: Built on `libssh2` with full VT100/ANSI emulation, 256-color/RGB support, mouse reporting, Ed25519 & RSA keys, host fingerprint verification, and instant toggle between a **36×13 split screen** and an **80×24 full-screen terminal** for `vim`, `htop`, and `tmux`.
 - **Side-by-Side AI Assistant with Hardware-Key Safety**: The right pane automatically reads your last 30 lines of terminal output (with sensitive-pattern filtering and an instant `/private` pause mode). When the assistant proposes a shell command or SSH connection, **nothing runs automatically by default**—an orange approval card appears and requires a **physical `Y` / `Enter` key press** on the tactile keyboard. Touchscreens and voice commands cannot override hardware approval.
-- **Bring Your Own Key (BYOK) · Zero Monthly Fees**: Point CoTerm-1 to **OpenAI, OpenRouter, Groq, Zhipu, or any OpenAI-compatible HTTPS endpoint** via MicroSD or internal Flash. Your API keys and SSH private keys stay local on the device and are never exposed to the model.
+- **Bring Your Own Key (BYOK) · Zero Monthly Fees · Model-Agnostic**: Ships with **zero bundled API keys or locked-in models**. Connect your own **OpenAI, OpenRouter (paid or `:free` models), Groq, Zhipu, custom HTTPS OpenAI-compatible gateway, or zero-cost private LAN Ollama / vLLM / llama.cpp** server via MicroSD or internal Flash—or run without AI at all. Both LLM and voice STT models are user-configurable on-device. Your API keys and SSH private keys stay local on the device and are never exposed to the model.
 - **Modular, Repairable Hardware**: Powered by a pre-certified **ESP32-S3 (16 MB Flash / 8 MB Octal PSRAM)**, a crisp **4.0" 480×320 IPS display**, a **55-key SSH-first QWERTY thumb keyboard**, a **side Push-to-Talk (PTT) button** with digital I2S mic, a **removable 18650 battery bay**, and a **52-pin Mini-PCIe 4G LTE + Nano-SIM expansion bay**.
 
 ---
@@ -39,9 +39,9 @@ Letting an AI touch a Linux shell demands strict boundaries. CoTerm-1 enforces s
 - **Opt-In Per-Host Auto-Approve**: For trusted lab/sandbox machines, you can explicitly enable persistent per-host auto-execution (`auto_ssh`) with clear on-screen badges, an immediate hardware/UI `Stop` button, and a hard cap of 4 chained steps per query.
 - **Privacy & Credential Isolation**: Type `/private` anytime to immediately cut terminal context sharing and block command injection. SSH private keys and API credentials are read exclusively by local transport adapters and are never accessible to AI file tools (which are strictly sandboxed to `/sdcard/work/` and `/flash/work/`).
 
-### 3. BYOK AI Assistant + Single-Key Voice Push-to-Talk
-- **No Subscription Lock-In**: Configure OpenAI, OpenRouter, Groq, Zhipu, or your own custom HTTPS OpenAI-compatible gateway directly from the on-device settings menu, first-boot wizard, or plain-text `models.json` / `hosts.toml` on a MicroSD card.
-- **Hands-Free Voice Triage**: Hold the tactile orange side **PTT button**, speak your question (e.g., *"Connect to prod-web and check why nginx failed"*), and release. Audio is captured via the digital I2S MEMS microphone and transcribed via **OpenAI Whisper** (reusing the same OpenAI API key!), **Cloudflare Workers AI**, or **Groq Whisper**—with full auto language detection.
+### 3. BYOK AI Assistant + Customizable Voice Push-to-Talk
+- **Zero Lock-In · Cloud or Private LAN**: No pre-packaged AI subscription and no bundled cloud model commitment. Choose OpenAI, OpenRouter (including `:free` models), Groq, Zhipu, any custom HTTPS OpenAI-compatible gateway, or a **zero-cost private-LAN local LLM (`Local (Ollama)` / vLLM / llama.cpp over `http://` on RFC1918 / `.local` networks with no API key required)**—configured directly from on-device Settings, the first-boot wizard, or plain-text `models.json` / `hosts.toml`. Public endpoints remain strictly HTTPS.
+- **Hands-Free Voice Triage (User-Selectable STT Model)**: Hold the tactile orange side **PTT button**, speak your question (e.g., *"Connect to prod-web and check why nginx failed"*), and release. Audio is captured via the digital I2S MEMS microphone and transcribed via your chosen provider & STT model (**OpenAI**, **Cloudflare Workers AI**, or **Groq**—all user-selectable and editable on-device, with auto language detection), or disabled completely.
 - **Natural-Language SSH Even Before Connecting**: When no SSH session is open, ask AI Assistant in plain English (or by voice) to connect to any saved host in Flash/TF, reconnect to your last-used server, or even open a temporary ad-hoc connection by stating an unsaved `host`, `port`, `username`, and `password`. Ad-hoc connections always enforce physical `[Y/N]` approval and host fingerprint verification, wipe the temporary password right after login, and scrub it from saved session logs.
 - **Zero-Card Fallback & On-Demand Wi-Fi Key Upload**: Works with or without a MicroSD card thanks to internal LittleFS storage with dynamic wear leveling. Need to load an Ed25519 private key or long API key without pulling the TF card? Launch the on-device **`CoTerm-1-Setup` temporary WPA2 hotspot** (protected by a fresh on-screen 8-character password, single-client, 5-minute timeout) anytime from Settings and upload keys write-only from your phone or laptop browser.
 
@@ -137,8 +137,8 @@ CoTerm-1 is built in the open so you can audit every line of code that handles y
 **Q: Why ESP32-S3 instead of a Raspberry Pi / Linux SBC?**
 A: Instant ~2-second boot, far lower standby/active power draw, simpler 4-layer hardware cost, and a tiny, auditable attack surface dedicated purely to SSH + AI triage.
 
-**Q: Does CoTerm-1 require a cloud account or monthly subscription?**
-A: Never. CoTerm-1 is 100% BYOK (Bring Your Own Key). Point it at OpenAI, OpenRouter, Groq, or any OpenAI-compatible HTTPS endpoint—or turn AI off entirely and use it purely as a pocket SSH terminal.
+**Q: Does CoTerm-1 require a cloud account, bundled AI model, or monthly subscription?**
+A: Never. CoTerm-1 ships with **zero bundled API keys** and is 100% BYOK & model-agnostic. Point it at any OpenAI-compatible HTTPS provider (OpenAI, OpenRouter free/paid models, Groq, Zhipu, or your own gateway), run **zero-cost local models over private LAN** (Ollama / vLLM / llama.cpp), or turn AI off entirely and use it purely as a pocket SSH terminal.
 
 **Q: Can I use it without an 18650 battery?**
 A: Yes. The onboard power-path circuit powers CoTerm-1 cleanly directly from any standard USB-C 5 V source with no battery installed.
@@ -149,5 +149,5 @@ A: Yes. CoTerm-1 supports OpenSSH Ed25519 and RSA private keys (both unencrypted
 **Q: Can the AI Assistant run destructive commands without asking me?**
 A: No—by default, every SSH connection and command requires pressing the physical `Y` or `Enter` key on the keyboard. Per-host auto-approve is strictly opt-in, visibly marked in the UI, and can be halted instantly.
 
-**Q: Can I use voice commands without setting up multiple services?**
-A: Yes. Selecting **OpenAI Whisper** reuses your existing OpenAI API key for both AI chat and PTT voice transcription. Cloudflare Workers AI and Groq Whisper are also supported, or you can disable cloud voice completely.
+**Q: Can I change the speech-to-text (STT) model or disable cloud voice?**
+A: Yes. Both the transcription provider (**OpenAI**, **Groq**, **Cloudflare Workers AI**, or **Off**) and the exact **STT model ID** are user-configurable on-device. If you already use OpenAI for chat, you can reuse the same API key for OpenAI transcription, or turn cloud voice off completely.

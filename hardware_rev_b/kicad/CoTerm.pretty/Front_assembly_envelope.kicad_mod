@@ -1,0 +1,1 @@
+(footprint "Front_assembly_envelope" (version 20260206)(generator pcbnew)(layer "F.Cu")(attr board_only exclude_from_pos_files exclude_from_bom allow_missing_courtyard)(model "${KIPRJMOD}/CoTerm.3dshapes/Front_assembly_envelope.wrl" (offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0))))

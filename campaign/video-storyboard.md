@@ -35,9 +35,9 @@ Crowd Supply campaigns perform best with **two distinct videos**:
 2. **0:20 – 0:45 · Native Ed25519 SSH Login & Fingerprint**:
    - Press `Fn+3` / `Fn+4` (or ask AI *"Connect to lab"* and approve connection card with physical `Y`).
    - Show real Linux shell prompt appearing (`whoami && uname -a`), run a quick command like `ls -la` and trigger a deliberate file-not-found or stopped-service error.
-3. **0:45 – 1:25 · Real Voice PTT + Live GPT Streaming + Physical `[Y/N]` Gate**:
+3. **0:45 – 1:25 · Real Voice PTT + Live BYOK AI Streaming + Physical `[Y/N]` Gate**:
    - Hold side **PTT** key and speak clearly in English: *"Check disk space and memory on this server."*
-   - Release PTT → show live transcription appearing → GPT streams response and pops up orange **`[Y/N]`** approval card (`df -h && free -h`).
+   - Release PTT → show live transcription appearing → your configured BYOK LLM streams response and pops up orange **`[Y/N]`** approval card (`df -h && free -h`).
    - Briefly demonstrate safety: tap the touchscreen on the approval card to show touch does NOT auto-approve (or press `N` once to reject, then re-ask and press physical `Y` to run!).
    - Left pane runs the command, right pane streams the concise English summary.
 4. **1:25 – 1:50 · Full-Screen 80×24 TUI & `/private` Mode**:

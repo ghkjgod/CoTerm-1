@@ -3,64 +3,77 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CoTerm-1 — Pocket Open-Source SSH &amp; AI Cyberdeck</title>
-  <meta name="description" content="An open-source ESP32-S3 pocket SSH terminal with 80x24 TUI, hardware-key [Y/N] AI approval, BYOK zero subscriptions, and modular 18650 + Mini-PCIe 4G bay." />
+  <title>CoTerm-1 — Pocket Open-Source SSH &amp; AI Cyberdeck (Rev B Wired Ethernet)</title>
+  <meta name="description" content="An open-source ESP32-S3 pocket SSH terminal with Tactile 2.0 480x320 UI, 80x24 TUI, hardware-key [Y/N] AI approval, BYOK / LAN Ollama, fold-out RJ45 Ethernet (Rev B), and modular 18650 + Mini-PCIe 4G bay." />
   <style>
     :root {
-      --bg: #0b0e12;
-      --panel: #131820;
-      --border: #252e3a;
-      --text: #e6edf3;
-      --muted: #93a1b2;
-      --accent: #ff6b2b;
-      --cyan: #4cd4e0;
-      --green: #3fb950;
+      --bg: #080c10;
+      --canvas: #101418;
+      --panel: #181c20;
+      --panel-hi: #202428;
+      --border: #303840;
+      --text: #e8ecf0;
+      --muted: #a0a8b0;
+      --accent: #f86828;
+      --amber: #f8c040;
+      --cyan: #40c8f0;
+      --green: #58e8a0;
       --mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: radial-gradient(circle at 20% 0%, #152130 0%, var(--bg) 52%);
+      background: radial-gradient(circle at 18% 0%, #162230 0%, var(--bg) 52%);
       color: var(--text);
       font-family: var(--sans);
       line-height: 1.6;
     }
     a { color: var(--cyan); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.9em;
+      background: var(--panel-hi);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--text);
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
     header {
       display: flex; align-items: center; justify-content: space-between;
       padding: 20px 0; border-bottom: 1px solid var(--border);
+      flex-wrap: wrap; gap: 12px;
     }
-    .brand { font-family: var(--mono); font-weight: 700; font-size: 1.05rem; letter-spacing: 0.06em; }
+    .brand { font-family: var(--mono); font-weight: 700; font-size: 1.08rem; letter-spacing: 0.06em; }
     .brand span { color: var(--accent); }
-    nav { display: flex; gap: 20px; font-size: 0.92rem; }
-    .hero { padding: 64px 0 40px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center; }
+    nav { display: flex; gap: 20px; font-size: 0.92rem; flex-wrap: wrap; }
+    .hero { padding: 56px 0 36px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: center; }
     .pill {
-      display: inline-block; font-family: var(--mono); font-size: 0.78rem;
-      color: var(--accent); border: 1px solid rgba(255,107,43,0.45);
-      background: rgba(255,107,43,0.08); padding: 4px 10px; border-radius: 999px;
+      display: inline-block; font-family: var(--mono); font-size: 0.76rem;
+      color: var(--accent); border: 1px solid rgba(248,104,40,0.48);
+      background: rgba(248,104,40,0.1); padding: 4px 10px; border-radius: 999px;
       margin-bottom: 14px;
     }
-    h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; margin: 0 0 16px; letter-spacing: -0.02em; }
-    .lead { color: var(--muted); font-size: 1.06rem; margin: 0 0 26px; }
+    h1 { font-size: clamp(2rem, 3.8vw, 2.9rem); line-height: 1.15; margin: 0 0 16px; letter-spacing: -0.02em; }
+    .lead { color: var(--muted); font-size: 1.04rem; margin: 0 0 24px; }
     .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center;
       padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 0.95rem;
-      border: 1px solid var(--border); transition: transform 0.15s ease, border-color 0.15s ease;
+      border: 1px solid var(--border); cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .btn:hover { transform: translateY(-1px); text-decoration: none; }
-    .btn-primary { background: var(--accent); color: #0b0e12; border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #080c10; border-color: var(--accent); }
     .btn-secondary { background: var(--panel); color: var(--text); }
     .hero-card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      padding: 14px; box-shadow: 0 24px 60px rgba(0,0,0,0.5);
     }
     .hero-card img { width: 100%; border-radius: 8px; display: block; }
     .caption { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); margin-top: 10px; text-align: center; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 28px 0 56px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 24px 0 48px; }
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
       padding: 20px;
@@ -68,25 +81,42 @@
     .card h3 { margin: 0 0 8px; font-size: 1.02rem; color: var(--text); }
     .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
     .tag { font-family: var(--mono); font-size: 0.75rem; color: var(--cyan); margin-bottom: 8px; display: block; }
-    .section-title { font-size: 1.5rem; margin: 48px 0 14px; }
-    .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 48px; }
+    .section-title { font-size: 1.5rem; margin: 44px 0 14px; }
+    .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 44px; }
     .gallery figure {
       margin: 0; background: var(--panel); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px;
     }
     .gallery img { width: 100%; border-radius: 6px; display: block; }
-    .gallery figcaption { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .gallery figcaption { font-family: var(--mono); font-size: 0.79rem; color: var(--muted); margin-top: 8px; }
     table {
       width: 100%; border-collapse: collapse; background: var(--panel);
-      border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 48px;
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 40px;
     }
     th, td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.92rem; }
     th { width: 28%; color: var(--cyan); font-family: var(--mono); font-weight: 600; }
     td { color: var(--text); }
     .notice {
-      border-left: 3px solid var(--accent); background: rgba(255,107,43,0.08);
-      padding: 16px 20px; border-radius: 0 10px 10px 0; margin-bottom: 48px; font-size: 0.94rem;
+      border-left: 3px solid var(--accent); background: rgba(248,104,40,0.08);
+      padding: 16px 20px; border-radius: 0 10px 10px 0; margin-bottom: 36px; font-size: 0.94rem;
     }
+    .waitlist {
+      background: linear-gradient(135deg, rgba(64,200,240,0.08), rgba(248,104,40,0.1));
+      border: 1px solid var(--border); border-radius: 14px; padding: 28px; margin: 0 0 48px;
+    }
+    .waitlist h2 { margin: 0 0 8px; font-size: 1.38rem; }
+    .waitlist p { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+    .waitlist-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+    .waitlist-form input[type="email"], .waitlist-form select {
+      background: var(--canvas); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 14px; font-size: 0.95rem; font-family: var(--sans);
+    }
+    .waitlist-form input[type="email"] { flex: 1 1 260px; min-width: 220px; }
+    .waitlist-form select { flex: 0 1 220px; }
+    .hp { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+    .form-msg { margin-top: 12px; font-family: var(--mono); font-size: 0.85rem; min-height: 1.3em; }
+    .form-msg.ok { color: var(--green); }
+    .form-msg.err { color: var(--amber); }
     footer {
       border-top: 1px solid var(--border); padding: 28px 0 42px; color: var(--muted);
       font-size: 0.86rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
@@ -102,100 +132,191 @@
       <div class="brand">COTERM<span>-1</span></div>
       <nav>
         <a href="#features">Features</a>
-        <a href="#gallery">Views &amp; UI</a>
+        <a href="#gallery">Rev B &amp; UI</a>
         <a href="#specs">Specs</a>
+        <a href="#notify">Launch Alert</a>
         <a href="https://github.com/ghkjgod/CoTerm-1" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
     <section class="hero">
       <div>
-        <span class="pill">COMING SOON ON CROWD SUPPLY · OPEN HARDWARE &amp; FIRMWARE</span>
-        <h1>Native SSH &amp; AI Assistant in Your Pocket—With Hardware <code>[Y/N]</code> Safety.</h1>
+        <span class="pill">COMING SOON ON CROWD SUPPLY · REV B OPEN HARDWARE &amp; FIRMWARE</span>
+        <h1>Native SSH, Wired Ethernet &amp; AI Triage—With Hardware <code>[Y/N]</code> Safety.</h1>
         <p class="lead">
-          CoTerm-1 is an open-source ESP32-S3 cyberdeck with a 4.0" IPS split-screen interface, 55-key SSH keyboard,
-          Ed25519 + 80×24 full-screen TUI, BYOK zero-subscription AI, and modular BYO 18650 &amp; Mini-PCIe 4G bays.
+          CoTerm-1 is a pocket-sized, open-source ESP32-S3 cyberdeck with a Tactile 2.0 480×320 split-screen UI,
+          55-key SSH keyboard, <strong>Rev B 10/100 wired RJ45 Ethernet</strong>, native Ed25519 + 80×24 TUI,
+          BYOK zero-subscription AI, and modular BYO 18650 &amp; Mini-PCIe 4G bays.
         </p>
         <div class="cta-row">
-          <!-- Replace href with your live Crowd Supply Pre-launch URL once approved -->
-          <a class="btn btn-primary" href="#notify">Follow on Crowd Supply</a>
-          <a class="btn btn-secondary" href="https://github.com/ghkjgod/CoTerm-1" target="_blank" rel="noopener">Follow Project on GitHub</a>
+          <a class="btn btn-primary" href="#notify">Get Launch Notification</a>
+          <a class="btn btn-secondary" href="https://github.com/ghkjgod/CoTerm-1" target="_blank" rel="noopener">Inspect Rev B KiCad &amp; Docs</a>
         </div>
       </div>
       <div class="hero-card">
-        <img src="./assets/02_hero_desk_final.png" alt="CoTerm-1 pocket SSH and AI cyberdeck hero view" />
-        <div class="caption">Rev A Industrial Design Target w/ Authentic 480×320 LVGL Firmware Screen Composite</div>
+        <img src="assets/06_revb_ethernet_hero.png" alt="CoTerm-1 Rev B pocket SSH cyberdeck with wired RJ45 Ethernet and Tactile 2.0 UI" />
+        <div class="caption">Rev B Industrial Render (Side RJ45 Ethernet) w/ Authentic Tactile 2.0 LVGL 9.3 Screen Composite</div>
       </div>
     </section>
 
     <section id="features">
       <div class="grid">
         <div class="card">
-          <span class="tag">01 / NATIVE SSH</span>
-          <h3>Ed25519, RSA &amp; Full 80×24 TUI</h3>
-          <p>Runs native <code>libssh2</code> directly on ESP32-S3 with SHA256 host pinning, 256-color VT100/ANSI, mouse reporting, and instant <code>Fn+8</code> toggle for <code>vim</code> and <code>htop</code>.</p>
+          <span class="tag">01 / NATIVE SSH + WIRED RJ45</span>
+          <h3>Ed25519, 80×24 TUI &amp; Rack Ethernet</h3>
+          <p>Runs native <code>libssh2</code> directly on ESP32-S3 with SHA256 host pinning, 256-color VT100/ANSI, mouse reporting, one-tap 80×24 TUI, and Rev B <code>DM9051NP</code> 10/100 wired RJ45 for dark server closets—plus local <code>ping</code>, DNS, and TCP port diagnostics.</p>
         </div>
         <div class="card">
           <span class="tag">02 / HARDWARE SAFETY</span>
-          <h3>Physical <code>[Y/N]</code> Command Gate</h3>
-          <p>AI suggestions appear in an orange approval card bound to the active SSH session. Nothing executes until you press physical <strong>Y / Enter</strong>. Use <code>/private</code> anytime to cut context sharing.</p>
+          <h3>Physical <code>[Y/N]</code> Gate + Live <code>CTX / AUTO</code></h3>
+          <p>AI commands appear in an orange approval card bound to the active SSH session—nothing runs until physical <strong>Y / Enter</strong>. For trusted labs, toggle per-host or live session <code>CTX ↔ AUTO</code> via the top bar, <code>A</code> quick action, or <code>/auto</code> / <code>/ask</code>, or enter <code>/private</code> anytime.</p>
         </div>
         <div class="card">
           <span class="tag">03 / BYOK · ZERO FEES</span>
-          <h3>Your API Key, Your Voice, No Lock-In</h3>
-          <p>Supports OpenAI, OpenRouter, Groq, Zhipu, or any custom HTTPS endpoint—plus single-key OpenAI Whisper, Cloudflare, or Groq PTT voice transcription.</p>
+          <h3>Your Key, Any Model, or Local LAN AI</h3>
+          <p>Ships with zero bundled API keys or model lock-in. Connect OpenAI, OpenRouter (paid or free models), Groq, Zhipu, custom HTTPS gateways, or <strong>zero-cost private-LAN Ollama / vLLM</strong> (no key needed). Live 21-bar voice waveform PTT with user-selectable STT models—or turn AI off completely.</p>
         </div>
       </div>
     </section>
 
     <section id="gallery">
-      <h2 class="section-title">Hardware Architecture &amp; Live Firmware UI</h2>
+      <h2 class="section-title">Rev B Hardware Architecture &amp; Tactile 2.0 Firmware UI</h2>
       <div class="gallery">
         <figure>
-          <img src="./assets/01_three_view_final.png" alt="CoTerm-1 orthographic three-view specification sheet" />
-          <figcaption>Orthographic Three-View: 55-Key SSH QWERTY, ~26.5mm Realistic Profile, Modular Rear Bay</figcaption>
+          <img src="assets/04_ui_showcase_grid.png" alt="CoTerm-1 Tactile 2.0 480x320 real LVGL 9.3 firmware screenshots" />
+          <figcaption>100% Real LVGL 9.3 Tactile 2.0 UI: Split-Screen [Y/N] Approval, Live AI Reply, 80×24 TUI &amp; Settings</figcaption>
         </figure>
         <figure>
-          <img src="./assets/04_ui_showcase_grid.png" alt="CoTerm-1 authentic 480x320 English firmware screenshots" />
-          <figcaption>100% Real LVGL 9.3 Firmware Output: Split-Screen [Y/N] Approval, AI Reply, 80×24 TUI &amp; Settings</figcaption>
+          <img src="assets/07_revb_pcb_3d.png" alt="CoTerm-1 Rev B KiCad 10 3D 4-layer PCB render with DM9051NP Ethernet and HR911105A RJ45" />
+          <figcaption>Rev B Open Hardware (KiCad 10): 4-Layer PCB w/ DM9051NP SPI3 Ethernet + HR911105A MagJack (0 ERC / 0 DRC)</figcaption>
         </figure>
         <figure>
-          <img src="./assets/03_rear_modular_bay_annotated.png" alt="CoTerm-1 rear modular bay with 18650 and Mini-PCIe 4G" />
+          <img src="assets/01_three_view_final.png" alt="CoTerm-1 orthographic three-view specification sheet" />
+          <figcaption>Orthographic Three-View: 55-Key SSH QWERTY, ~26.95 mm Target Profile, Modular Rear Bay</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/03_rear_modular_bay_annotated.png" alt="CoTerm-1 rear modular bay with 18650 and Mini-PCIe 4G" />
           <figcaption>Modular Rear Bay: Serviceable BYO 18650 Battery Holder + 52-Pin Mini-PCIe 4G LTE + Nano-SIM</figcaption>
         </figure>
         <figure>
-          <img src="./assets/05_kicad_hardware_overview.png" alt="CoTerm-1 Rev A KiCad 10 4-layer PCB and schematic" />
-          <figcaption>Open Hardware (KiCad 10): 4-Layer PCB, Pre-Certified ESP32-S3-WROOM-1, TCA8418 &amp; USB 2.0 Mux</figcaption>
+          <img src="assets/02_hero_desk_final.png" alt="CoTerm-1 desk hero render" />
+          <figcaption>Pocket Field Workflow: Single-Key Quick Actions, Live Voice Waveform &amp; Dual-Pane Diagnostics</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/05_kicad_hardware_overview.png" alt="CoTerm-1 KiCad 10 4-layer PCB and schematic overview" />
+          <figcaption>Full Open-Hardware Package: Schematics PDF, Gerber Preview, BOM, STEP &amp; CERN-OHL-S v2 License</figcaption>
         </figure>
       </div>
     </section>
 
     <section id="specs">
-      <h2 class="section-title">Rev A Specifications</h2>
+      <h2 class="section-title">Rev B Technical Specifications</h2>
       <table>
-        <tr><th>Board &amp; Open Hardware</th><td>122 × 143 × 1.6 mm 4-layer KiCad 10 PCB (237 components; 0 ERC/0 DRC; CERN-OHL-S v2)</td></tr>
+        <tr><th>Board &amp; Open Hardware</th><td>122 × 143 × 1.60 mm 4-layer KiCad 10 PCB (0 ERC / 0 DRC; CERN-OHL-S v2 · <a href="https://github.com/ghkjgod/CoTerm-1/tree/main/hardware_rev_b" target="_blank" rel="noopener">Browse Rev B Files</a>)</td></tr>
         <tr><th>MCU</th><td>Pre-certified ESP32-S3-WROOM-1-N16R8 (240 MHz dual-core, 16 MB Flash, 8 MB Octal PSRAM)</td></tr>
-        <tr><th>Display</th><td>4.0" 480×320 landscape TFT (ST7796S 14-pin FFC SPI) + optional capacitive touch, PWM backlight</td></tr>
+        <tr><th>Wired Ethernet (Rev B)</th><td>Davicom DM9051NP 10/100 SPI3 MAC/PHY + HanRun HR911105A side RJ45 MagJack w/ 2 kV isolation &amp; ESD protection</td></tr>
+        <tr><th>Display</th><td>4.0" 480×320 landscape TFT (ST7796S SPI2) + capacitive touch, PWM backlight</td></tr>
         <tr><th>Keyboard</th><td>55-key SSH-first QWERTY (5 physical rows, 6×10 TCA8418 I2C matrix w/ diodes: Esc, Tab, Ctrl, Fn, Space, BS, Enter, Arrows)</td></tr>
-        <tr><th>Voice &amp; Audio</th><td>Digital I2S MEMS Microphone (Knowles SPH0645LM4H-B) + dedicated tactile orange side PTT button</td></tr>
-        <tr><th>Storage &amp; Wi-Fi Upload</th><td>MicroSD (TF) push-push slot + 3.875 MiB internal LittleFS + on-device Wi-Fi Web Key Upload portal</td></tr>
+        <tr><th>Voice &amp; Audio</th><td>Digital I2S MEMS Microphone (Knowles SPH0645LM4H-B) + tactile orange PTT button + live 21-bar input waveform</td></tr>
+        <tr><th>Storage &amp; Wi-Fi Upload</th><td>MicroSD (TF) push-push slot + 3.875 MiB internal LittleFS + on-device WPA2 Web Key Upload portal</td></tr>
         <tr><th>Power (Modular)</th><td>Standalone USB-C 5 V boot (BQ25895 + TPS63060) + removable Keystone 1042 18650 bay (BYO cell) + slide switch</td></tr>
-        <tr><th>Cellular (Modular)</th><td>52-pin Mini-PCIe USB-mode WWAN slot (switched LTC3119 3.8 V main / 3.3 V Pin-24 + FSUSB42 USB mux) + Nano-SIM (BYO modem)</td></tr>
-        <tr><th>Open Source</th><td>Open-source firmware (Ed25519/X25519/RSA + PC SDL2 simulator) &amp; full KiCad 10 files releasing with Crowd Supply launch; Rev A schematics PDF, BOM &amp; ERC/DRC available now</td></tr>
+        <tr><th>Cellular (Modular)</th><td>52-pin Mini-PCIe USB-mode WWAN slot (LTC3119 3.8 V + 3.3 V Pin-24 + FSUSB42 USB mux) + Nano-SIM (BYO modem)</td></tr>
+        <tr><th>AI &amp; Network Tools</th><td>Model-agnostic BYOK (OpenAI / OpenRouter / Groq / Zhipu / custom HTTPS / LAN Ollama), editable STT, local <code>net_info</code> / <code>net_dns</code> / <code>net_ping</code> / <code>net_port_check</code></td></tr>
       </table>
 
-      <div class="notice" id="notify">
-        <strong>Standard Edition (Modular BYO):</strong> Ships <em>without</em> an 18650 battery cell or Mini-PCIe 4G modem to eliminate lithium-ion air-freight bottlenecks and regional cellular band lock-in. Plug into USB-C immediately, or install your own 18650 and carrier-matched 4G card.
+      <div class="notice">
+        <strong>Standard Edition (Modular BYO):</strong> Ships <em>without</em> an 18650 battery cell or Mini-PCIe 4G modem to eliminate lithium-ion air-freight bottlenecks and regional cellular band lock-in. Runs directly from USB-C 5 V right out of the box, or install your own 18650 and carrier-matched 4G card.
       </div>
     </section>
 
+    <section class="waitlist" id="notify">
+      <h2>Get Notified When CoTerm-1 Launches on Crowd Supply</h2>
+      <p>
+        Leave your email for a single launch alert (early-bird pricing + EVT bring-up updates, zero spam),
+        or star &amp; watch the GitHub repository for open-hardware commits.
+      </p>
+      <form class="waitlist-form" id="waitlist-form" novalidate>
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input type="email" id="wl-email" name="email" placeholder="you@example.com" required aria-label="Email address" />
+        <select id="wl-sku" name="sku" aria-label="Preferred edition">
+          <option value="standard">Standard Edition (USB-C + RJ45, BYO 18650/4G)</option>
+          <option value="4g-addon">Standard + Pre-Certified 4G Add-on</option>
+          <option value="dev-kit">Developer / Enclosure Kit</option>
+          <option value="undecided">Just following progress</option>
+        </select>
+        <button type="submit" class="btn btn-primary" id="wl-submit">Notify Me at Launch</button>
+      </form>
+      <div class="form-msg" id="wl-msg" role="status" aria-live="polite"></div>
+    </section>
+
     <footer>
-      <div>CoTerm-1 · Open-Source Pocket AI &amp; SSH Terminal</div>
+      <div>CoTerm-1 · Open-Source Pocket SSH, Ethernet &amp; AI Cyberdeck</div>
       <div>
         <a href="https://github.com/ghkjgod/CoTerm-1" target="_blank" rel="noopener">GitHub Repo</a> ·
-        <span>Zero-server static page ready for GitHub Pages / Cloudflare Pages</span>
+        <a href="https://github.com/ghkjgod/CoTerm-1/tree/main/hardware_rev_b" target="_blank" rel="noopener">Rev B KiCad</a> ·
+        <a href="https://github.com/ghkjgod/CoTerm-1/blob/main/docs/USER_MANUAL.md" target="_blank" rel="noopener">Operation Manual (ZH)</a>
       </div>
     </footer>
   </div>
+
+  <script>
+    (function () {
+      // Auto-uses same-origin /api/subscribe on GCP Firebase Hosting (*.web.app / *.firebaseapp.com).
+      // For GitHub Pages, paste your deployed Cloud Run URL below (e.g. "https://coterm-waitlist-xxxx.a.run.app/api/subscribe").
+      var COTERM_WAITLIST_API = "";
+      var host = window.location.hostname || "";
+      var endpoint = COTERM_WAITLIST_API || (/\.(web\.app|firebaseapp\.com)$/.test(host) ? "/api/subscribe" : "");
+
+      var form = document.getElementById("waitlist-form");
+      var emailEl = document.getElementById("wl-email");
+      var skuEl = document.getElementById("wl-sku");
+      var btn = document.getElementById("wl-submit");
+      var msg = document.getElementById("wl-msg");
+
+      form.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var email = (emailEl.value || "").trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          msg.className = "form-msg err";
+          msg.textContent = "Please enter a valid email address.";
+          return;
+        }
+        if (!endpoint) {
+          msg.className = "form-msg ok";
+          msg.innerHTML = 'Waitlist backend is being connected — meanwhile please <a href="https://github.com/ghkjgod/CoTerm-1" target="_blank" rel="noopener">Watch / Star CoTerm-1 on GitHub</a> for instant launch alerts!';
+          return;
+        }
+        btn.disabled = true;
+        msg.className = "form-msg";
+        msg.textContent = "Submitting...";
+        try {
+          var res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: email,
+              sku: skuEl.value,
+              source: host || "direct",
+              website: (form.elements.website && form.elements.website.value) || ""
+            })
+          });
+          var data = await res.json().catch(function () { return {}; });
+          if (res.ok && data.ok) {
+            msg.className = "form-msg ok";
+            msg.textContent = data.message || "Subscribed! We will email you at launch.";
+            emailEl.value = "";
+          } else {
+            msg.className = "form-msg err";
+            msg.textContent = data.error || "Could not submit right now — please try again shortly.";
+          }
+        } catch (e) {
+          msg.className = "form-msg err";
+          msg.textContent = "Network error — please try again or follow on GitHub.";
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

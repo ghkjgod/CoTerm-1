@@ -1,0 +1,76 @@
+PCB statistics report
+=====================
+- Date: 2026/12/8 15:47:50
+- Project: CoTerm-1_RevB
+- Board name: CoTerm-1_RevB
+
+Board
+-----
+- Width: 122.0000 mm
+- Height: 143.0000 mm
+- Area: 17446.00 mm²
+- Front copper area: 1853.001 mm²
+- Back copper area: 3236.652 mm²
+- Min track clearance: 0.1590 mm
+- Min track width: 0.1600 mm
+- Min drill diameter: 0.2000 mm
+- Board stackup thickness: 1.6000 mm
+
+- Front footprint area: 3502.865 mm²
+- Back footprint area: 5736.673 mm²
+- Front component density: 20.08 %
+- Back component density: 32.88 %
+Pads
+----
+- Through hole: 40
+- SMD: 985
+- Connector: 0
+- NPTH: 20
+- Castellated: 0
+- Press-fit: 0
+
+Vias
+----
+- Through vias: 510
+- Blind vias: 0
+- Buried vias: 0
+- Micro vias: 0
+
+Components
+----------
+
+|              | Front Side | Back Side | Total |
+|--------------|------------|-----------|-------|
+|THT:          |          0 |         3 |     3 |
+|SMD:          |        130 |       129 |   259 |
+|Unspecified:  |          6 |         0 |     6 |
+|Total:        |        136 |       132 |   268 |
+
+Drill holes
+-----------
+
+| Count | Shape |    X Size |    Y Size | Plated | Via/Pad | Start Layer | Stop Layer |
+|-------|-------|-----------|-----------|--------|---------|-------------|------------|
+|   313 | Round | 0.3000 mm | 0.3000 mm |    PTH |     Via |        F.Cu |       B.Cu |
+|   170 | Round | 0.2000 mm | 0.2000 mm |    PTH |     Via |        F.Cu |       B.Cu |
+|    19 | Round | 0.2500 mm | 0.2500 mm |    PTH |     Via |        F.Cu |       B.Cu |
+|    12 | Round | 0.2000 mm | 0.2000 mm |    PTH |     Pad |        F.Cu |       B.Cu |
+|     8 | Round | 0.8900 mm | 0.8900 mm |    PTH |     Pad |        F.Cu |       B.Cu |
+|     8 | Round | 0.2700 mm | 0.2700 mm |    PTH |     Via |        F.Cu |       B.Cu |
+|     6 | Round | 2.7000 mm | 2.7000 mm |   NPTH |     Pad |        F.Cu |       B.Cu |
+|     5 | Round | 0.3000 mm | 0.3000 mm |    PTH |     Pad |        F.Cu |       B.Cu |
+|     4 | Round | 1.0200 mm | 1.0200 mm |    PTH |     Pad |        F.Cu |       B.Cu |
+|     3 | Round | 1.0000 mm | 1.0000 mm |    PTH |     Pad |        F.Cu |       B.Cu |
+|     2 | Round | 3.4500 mm | 3.4500 mm |   NPTH |     Pad |        F.Cu |       B.Cu |
+|     2 | Round | 0.6500 mm | 0.6500 mm |   NPTH |     Pad |        F.Cu |       B.Cu |
+|     2 |  Slot | 0.6000 mm | 1.4000 mm |    PTH |     Pad |        F.Cu |       B.Cu |
+|     2 |  Slot | 0.6000 mm | 1.7000 mm |    PTH |     Pad |        F.Cu |       B.Cu |
+|     2 | Round | 0.8500 mm | 0.8500 mm |   NPTH |     Pad |         N/A |        N/A |
+|     2 | Round | 3.2500 mm | 3.2500 mm |   NPTH |     Pad |        F.Cu |       B.Cu |
+|     2 | Round | 1.6300 mm | 1.6300 mm |    PTH |     Pad |        F.Cu |       B.Cu |
+|     2 | Round | 0.7500 mm | 0.7500 mm |    PTH |     Pad |        F.Cu |       B.Cu |
+|     2 | Round | 0.7500 mm | 0.7500 mm |   NPTH |     Pad |        F.Cu |       B.Cu |
+|     1 | Round | 2.3900 mm | 2.3900 mm |   NPTH |     Pad |        F.Cu |       B.Cu |
+|     1 | Round | 0.5000 mm | 0.5000 mm |   NPTH |     Pad |         N/A |        N/A |
+|     1 | Round | 1.6000 mm | 1.6000 mm |   NPTH |     Pad |        F.Cu |       B.Cu |
+|     1 | Round | 1.1000 mm | 1.1000 mm |   NPTH |     Pad |        F.Cu |       B.Cu |
