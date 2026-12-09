@@ -547,9 +547,9 @@
   <script>
     (function () {
       // Same-origin /api/* on GCP Firebase Hosting; set COTERM_API_BASE for GitHub Pages once Cloud Run is deployed.
-      var COTERM_API_BASE = "";
+      var COTERM_API_BASE = "https://coterm-waitlist-fhpvbksh6a-uc.a.run.app";
       var host = window.location.hostname || "";
-      var apiBase = COTERM_API_BASE || (/\.(web\.app|firebaseapp\.com|a\.run\.app)$/.test(host) ? "" : "");
+      var apiBase = /\.(web\.app|firebaseapp\.com|a\.run\.app)$/.test(host) ? "" : COTERM_API_BASE;
 
       var state = {
         focus: "ai", // "ssh" | "ai"

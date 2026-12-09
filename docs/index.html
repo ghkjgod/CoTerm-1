@@ -265,9 +265,9 @@
     (function () {
       // Auto-uses same-origin /api/subscribe on GCP Firebase Hosting (*.web.app / *.firebaseapp.com).
       // For GitHub Pages, paste your deployed Cloud Run URL below (e.g. "https://coterm-waitlist-xxxx.a.run.app/api/subscribe").
-      var COTERM_WAITLIST_API = "";
+      var COTERM_WAITLIST_API = "https://coterm-waitlist-fhpvbksh6a-uc.a.run.app/api/subscribe";
       var host = window.location.hostname || "";
-      var endpoint = COTERM_WAITLIST_API || (/\.(web\.app|firebaseapp\.com)$/.test(host) ? "/api/subscribe" : "");
+      var endpoint = /\.(web\.app|firebaseapp\.com)$/.test(host) ? "/api/subscribe" : COTERM_WAITLIST_API;
 
       var form = document.getElementById("waitlist-form");
       var emailEl = document.getElementById("wl-email");

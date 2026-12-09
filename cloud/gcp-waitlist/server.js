@@ -11,8 +11,9 @@ const GCP_PROJECT = process.env.GCP_PROJECT || process.env.GOOGLE_CLOUD_PROJECT 
 const GCP_REGION = process.env.GCP_REGION || "us-central1";
 const VERTEX_MODEL = process.env.VERTEX_MODEL || "gemini-3-flash-preview";
 const VERTEX_LOCATION = process.env.VERTEX_LOCATION || "global";
-const VERTEX_THINKING_LEVEL = process.env.VERTEX_THINKING_LEVEL || "LOW";
+const VERTEX_THINKING_LEVEL = process.env.VERTEX_THINKING_LEVEL || "MINIMAL";
 const VERTEX_FALLBACK_MODEL = process.env.VERTEX_FALLBACK_MODEL || "gemini-2.5-flash";
+const VERTEX_FALLBACK_LOCATION = process.env.VERTEX_FALLBACK_LOCATION || "global";
 const DAILY_DEMO_CAP = Number(process.env.DAILY_DEMO_CAP || 1500);
 const ALLOWED_ORIGINS = (
   process.env.ALLOWED_ORIGINS ||
@@ -316,8 +317,16 @@ async function invokeVertexModel(token, model, location, thinkingConfig, systemP
 
   const genConfig = {
     temperature: 0.2,
-    maxOutputTokens: 512,
-    responseMimeType: "application/json"
+    maxOutputTokens: 1024,
+    responseMimeType: "application/json",
+    responseSchema: {
+      type: "OBJECT",
+      properties: {
+        explanation: { type: "STRING" },
+        suggested_command: { type: "STRING" }
+      },
+      required: ["explanation", "suggested_command"]
+    }
   };
   if (thinkingConfig) genConfig.thinkingConfig = thinkingConfig;
 
@@ -392,8 +401,8 @@ async function callVertexDemo(question, context, privMode) {
     out = await invokeVertexModel(
       token,
       VERTEX_FALLBACK_MODEL,
-      GCP_REGION,
-      { thinkingBudget: 128 },
+      VERTEX_FALLBACK_LOCATION,
+      { thinkingBudget: 0 },
       systemPrompt,
       userPayload
     );

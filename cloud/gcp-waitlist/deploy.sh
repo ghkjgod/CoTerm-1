@@ -12,8 +12,9 @@ SECRET_NAME="${SECRET_NAME:-coterm-waitlist-admin-token}"
 ALLOWED_ORIGINS="${ALLOWED_ORIGINS:-https://ghkjgod.github.io}"
 VERTEX_MODEL="${VERTEX_MODEL:-gemini-3-flash-preview}"
 VERTEX_LOCATION="${VERTEX_LOCATION:-global}"
-VERTEX_THINKING_LEVEL="${VERTEX_THINKING_LEVEL:-LOW}"
+VERTEX_THINKING_LEVEL="${VERTEX_THINKING_LEVEL:-MINIMAL}"
 VERTEX_FALLBACK_MODEL="${VERTEX_FALLBACK_MODEL:-gemini-2.5-flash}"
+VERTEX_FALLBACK_LOCATION="${VERTEX_FALLBACK_LOCATION:-global}"
 DAILY_DEMO_CAP="${DAILY_DEMO_CAP:-1500}"
 
 if [[ -z "${PROJECT_ID}" || "${PROJECT_ID}" == "(unset)" ]]; then
@@ -58,6 +59,9 @@ COMPUTE_SA="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
 echo "==> Granting Cloud Run runtime service account Firestore, Secret Manager, and Vertex AI access..."
 gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
   --member="serviceAccount:${COMPUTE_SA}" \
+  --role="roles/cloudbuild.builds.builder" >/dev/null
+gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
+  --member="serviceAccount:${COMPUTE_SA}" \
   --role="roles/datastore.user" >/dev/null
 gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
   --member="serviceAccount:${COMPUTE_SA}" \
@@ -75,7 +79,7 @@ gcloud run deploy "${SERVICE_NAME}" \
   --max-instances 3 \
   --memory 256Mi \
   --cpu 1 \
-  --set-env-vars "ALLOWED_ORIGINS=${ALLOWED_ORIGINS},FIRESTORE_COLLECTION=coterm1_waitlist,GCP_PROJECT=${PROJECT_ID},GCP_REGION=${REGION},VERTEX_MODEL=${VERTEX_MODEL},VERTEX_LOCATION=${VERTEX_LOCATION},VERTEX_THINKING_LEVEL=${VERTEX_THINKING_LEVEL},VERTEX_FALLBACK_MODEL=${VERTEX_FALLBACK_MODEL},DAILY_DEMO_CAP=${DAILY_DEMO_CAP}" \
+  --set-env-vars "ALLOWED_ORIGINS=${ALLOWED_ORIGINS},FIRESTORE_COLLECTION=coterm1_waitlist,GCP_PROJECT=${PROJECT_ID},GCP_REGION=${REGION},VERTEX_MODEL=${VERTEX_MODEL},VERTEX_LOCATION=${VERTEX_LOCATION},VERTEX_THINKING_LEVEL=${VERTEX_THINKING_LEVEL},VERTEX_FALLBACK_MODEL=${VERTEX_FALLBACK_MODEL},VERTEX_FALLBACK_LOCATION=${VERTEX_FALLBACK_LOCATION},DAILY_DEMO_CAP=${DAILY_DEMO_CAP}" \
   --set-secrets "ADMIN_EXPORT_TOKEN=${SECRET_NAME}:latest"
 
 SERVICE_URL="$(gcloud run services describe "${SERVICE_NAME}" --region "${REGION}" --format='value(status.url)')"
